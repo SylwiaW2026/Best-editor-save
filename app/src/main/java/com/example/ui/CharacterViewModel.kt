@@ -532,7 +532,7 @@ class CharacterViewModel : ViewModel() {
             if (iSeed == 0) return null // Empty slot
             val idx = buffer.getShort(offset + 6).toInt() and 0xFFFF
             
-            return ItemArmory.FULL_ITEM_LIBRARY.getOrNull(idx % ItemArmory.FULL_ITEM_LIBRARY.size) ?: 
+            return ItemArmory.getItemById(idx) ?: 
                 DiabloItem(
                     name = "Unknown Item ($idx)",
                     baseType = "Unknown",
@@ -544,9 +544,9 @@ class CharacterViewModel : ViewModel() {
         val equipment = mutableMapOf<EquipSlot, DiabloItem>()
         val inventory = mutableListOf<DiabloItem>()
         val slots = arrayOf(
-            EquipSlot.HEAD, EquipSlot.NECK, EquipSlot.TORSO, 
-            EquipSlot.LEFT_HAND, EquipSlot.RIGHT_HAND, 
-            EquipSlot.LEFT_RING, EquipSlot.RIGHT_RING
+            EquipSlot.HEAD, EquipSlot.TORSO, EquipSlot.LEFT_HAND, 
+            EquipSlot.RIGHT_HAND, EquipSlot.NECK, EquipSlot.LEFT_RING, 
+            EquipSlot.RIGHT_RING
         )
         // pack.h: sizeof(ItemPack)=19, InvBody offset=0x7C.
         for (i in slots.indices) {

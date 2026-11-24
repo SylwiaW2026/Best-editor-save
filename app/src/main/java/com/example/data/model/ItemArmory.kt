@@ -409,21 +409,6 @@ object ItemArmory {
             gridHeight = 3
         ),
         DiabloItem(
-            name = "Arkaine's Valor",
-            itemId = 2,
-            baseType = "Splint Mail",
-            quality = ItemQuality.UNIQUE,
-            armorClass = 25,
-            hitPointsBonus = 10,
-            strengthReq = 30,
-            extraDescription = "Fastest hit recovery, reduces damage taken by 3 from all sources",
-            modOrigin = GameMod.VANILLA_DIABLO,
-            recommendedClasses = listOf(HeroClass.WARRIOR, HeroClass.BARD),
-            defaultSlot = EquipSlot.TORSO,
-            gridWidth = 2,
-            gridHeight = 3
-        ),
-        DiabloItem(
             name = "Demonspike Coat",
             itemId = 16,
             baseType = "Full Plate Mail",
@@ -709,24 +694,6 @@ object ItemArmory {
         // ==========================================
         // JEWELRY: RINGS & AMULETS
         // ==========================================
-        DiabloItem(
-            name = "Obsidian Ring of the Zodiac",
-            itemId = 600,
-            baseType = "Ring",
-            quality = ItemQuality.MAGIC,
-            prefix = "Obsidian",
-            suffix = "of the Zodiac",
-            allAttributesBonus = 20,
-            fireResist = 40,
-            lightningResist = 40,
-            magicResist = 40,
-            extraDescription = "The Holy Grail of rings: +20 to All Stats, +40% to All Resistances",
-            modOrigin = GameMod.VANILLA_DIABLO,
-            recommendedClasses = HeroClass.entries,
-            defaultSlot = EquipSlot.LEFT_RING,
-            gridWidth = 1,
-            gridHeight = 1
-        ),
         DiabloItem(
             name = "Dragon's Ring of the Zodiac",
             baseType = "Ring",
@@ -1286,5 +1253,9 @@ object ItemArmory {
         }
 
         return equipment
+    }
+
+    fun getItemById(id: Int): DiabloItem? {
+        return FULL_ITEM_LIBRARY.find { it.itemId == id }
     }
 }
