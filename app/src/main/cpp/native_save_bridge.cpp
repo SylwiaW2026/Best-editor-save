@@ -53,11 +53,14 @@ void ConfigureGameFlags(bool multiplayer, bool spawn, bool hellfire)
 }
 
 template <typename T>
-void Patch(std::byte *raw, size_t offset, int64_t value)
+void Patch(std::byte *raw, size_t offset, int64_t value, const char* fieldName)
 {
     if (value < static_cast<int64_t>(std::numeric_limits<T>::min()) ||
-        value > static_cast<int64_t>(std::numeric_limits<T>::max()))
-        throw std::out_of_range("Value does not fit selected PlayerPack field.");
+        value > static_cast<int64_t>(std::numeric_limits<T>::max())) {
+        std::string msg = std::string("Value does not fit selected PlayerPack field: ") + fieldName;
+        LogError(msg);
+        throw std::out_of_range(msg);
+    }
     const T converted = static_cast<T>(value);
     std::memcpy(raw + offset, &converted, sizeof(T));
 }
@@ -210,19 +213,19 @@ Java_com_example_data_parser_NativeSaveBridge_patchField(
                 jlong longValue = env->CallLongMethod(value, longValueMethod);
                 if (env->ExceptionCheck()) return nullptr;
 
-                if (name == "level") Patch<uint8_t>(bytes.get(), offsetof(PlayerPack, pLevel), longValue);
-                else if (name == "class") Patch<uint8_t>(bytes.get(), offsetof(PlayerPack, pClass), longValue);
-                else if (name == "baseStrength") Patch<uint8_t>(bytes.get(), offsetof(PlayerPack, pBaseStr), longValue);
-                else if (name == "baseMagic") Patch<uint8_t>(bytes.get(), offsetof(PlayerPack, pBaseMag), longValue);
-                else if (name == "baseDexterity") Patch<uint8_t>(bytes.get(), offsetof(PlayerPack, pBaseDex), longValue);
-                else if (name == "baseVitality") Patch<uint8_t>(bytes.get(), offsetof(PlayerPack, pBaseVit), longValue);
-                else if (name == "statPoints") Patch<uint8_t>(bytes.get(), offsetof(PlayerPack, pStatPts), longValue);
-                else if (name == "experience") Patch<uint32_t>(bytes.get(), offsetof(PlayerPack, pExperience), longValue);
-                else if (name == "gold") Patch<int32_t>(bytes.get(), offsetof(PlayerPack, pGold), longValue);
-                else if (name == "hpBase") Patch<int32_t>(bytes.get(), offsetof(PlayerPack, pHPBase), longValue);
-                else if (name == "maxHpBase") Patch<int32_t>(bytes.get(), offsetof(PlayerPack, pMaxHPBase), longValue);
-                else if (name == "manaBase") Patch<int32_t>(bytes.get(), offsetof(PlayerPack, pManaBase), longValue);
-                else if (name == "maxManaBase") Patch<int32_t>(bytes.get(), offsetof(PlayerPack, pMaxManaBase), longValue);
+                if (name == "level") Patch<uint8_t>(bytes.get(), offsetof(PlayerPack, pLevel), longValue, name.c_str());
+                else if (name == "class") Patch<uint8_t>(bytes.get(), offsetof(PlayerPack, pClass), longValue, name.c_str());
+                else if (name == "baseStrength") Patch<uint8_t>(bytes.get(), offsetof(PlayerPack, pBaseStr), longValue, name.c_str());
+                else if (name == "baseMagic") Patch<uint8_t>(bytes.get(), offsetof(PlayerPack, pBaseMag), longValue, name.c_str());
+                else if (name == "baseDexterity") Patch<uint8_t>(bytes.get(), offsetof(PlayerPack, pBaseDex), longValue, name.c_str());
+                else if (name == "baseVitality") Patch<uint8_t>(bytes.get(), offsetof(PlayerPack, pBaseVit), longValue, name.c_str());
+                else if (name == "statPoints") Patch<uint8_t>(bytes.get(), offsetof(PlayerPack, pStatPts), longValue, name.c_str());
+                else if (name == "experience") Patch<uint32_t>(bytes.get(), offsetof(PlayerPack, pExperience), longValue, name.c_str());
+                else if (name == "gold") Patch<int32_t>(bytes.get(), offsetof(PlayerPack, pGold), longValue, name.c_str());
+                else if (name == "hpBase") Patch<int32_t>(bytes.get(), offsetof(PlayerPack, pHPBase), longValue, name.c_str());
+                else if (name == "maxHpBase") Patch<int32_t>(bytes.get(), offsetof(PlayerPack, pMaxHPBase), longValue, name.c_str());
+                else if (name == "manaBase") Patch<int32_t>(bytes.get(), offsetof(PlayerPack, pManaBase), longValue, name.c_str());
+                else if (name == "maxManaBase") Patch<int32_t>(bytes.get(), offsetof(PlayerPack, pMaxManaBase), longValue, name.c_str());
                 else {
                     LogInfo("PatchField: Unsupported Long field: " + name);
                     ThrowJava(env, "java/lang/IllegalArgumentException", "Unsupported Long field: " + name);

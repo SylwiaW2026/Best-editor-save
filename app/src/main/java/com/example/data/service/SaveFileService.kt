@@ -65,23 +65,28 @@ class SaveFileService {
                 isHellfire,
                 isHellfire
             )
-            fun patch(field: String, value: Any) {
-                rawHero = NativeSaveBridge.patchField(rawHero, field, value)
+            fun patch(field: String, value: Any, min: Long = Long.MIN_VALUE, max: Long = Long.MAX_VALUE) {
+                val coercedValue = when (value) {
+                    is Long -> value.coerceIn(min, max)
+                    is Int -> value.toLong().coerceIn(min, max)
+                    else -> value
+                }
+                rawHero = NativeSaveBridge.patchField(rawHero, field, coercedValue)
             }
 
-            patch("level", hero.level.toLong())
-            patch("class", hero.heroClass.ordinal.toLong())
-            patch("baseStrength", hero.baseStrength.toLong())
-            patch("baseMagic", hero.baseMagic.toLong())
-            patch("baseDexterity", hero.baseDexterity.toLong())
-            patch("baseVitality", hero.baseVitality.toLong())
-            patch("statPoints", hero.statPoints.toLong())
-            patch("experience", hero.experience)
-            patch("gold", hero.gold)
-            patch("hpBase", hero.baseLife.toLong() * SaveConstants.HP_MANA_SCALE_FACTOR)
-            patch("maxHpBase", hero.maxLife.toLong() * SaveConstants.HP_MANA_SCALE_FACTOR)
-            patch("manaBase", hero.baseMana.toLong() * SaveConstants.HP_MANA_SCALE_FACTOR)
-            patch("maxManaBase", hero.maxMana.toLong() * SaveConstants.HP_MANA_SCALE_FACTOR)
+            patch("level", hero.level.toLong(), 0L, 255L)
+            patch("class", hero.heroClass.ordinal.toLong(), 0L, 255L)
+            patch("baseStrength", hero.baseStrength.toLong(), 0L, 255L)
+            patch("baseMagic", hero.baseMagic.toLong(), 0L, 255L)
+            patch("baseDexterity", hero.baseDexterity.toLong(), 0L, 255L)
+            patch("baseVitality", hero.baseVitality.toLong(), 0L, 255L)
+            patch("statPoints", hero.statPoints.toLong(), 0L, 255L)
+            patch("experience", hero.experience, 0L, 4294967295L)
+            patch("gold", hero.gold, Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong())
+            patch("hpBase", hero.baseLife.toLong() * SaveConstants.HP_MANA_SCALE_FACTOR, Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong())
+            patch("maxHpBase", hero.maxLife.toLong() * SaveConstants.HP_MANA_SCALE_FACTOR, Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong())
+            patch("manaBase", hero.baseMana.toLong() * SaveConstants.HP_MANA_SCALE_FACTOR, Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong())
+            patch("maxManaBase", hero.maxMana.toLong() * SaveConstants.HP_MANA_SCALE_FACTOR, Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong())
 
             // Serialize InvBody
             val invBodyBuffer = java.nio.ByteBuffer.allocate(7 * 19)
