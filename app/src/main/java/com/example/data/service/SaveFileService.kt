@@ -25,8 +25,11 @@ class SaveFileService {
             buffer.putInt(0) // iSeed=0 for empty
             repeat(15) { buffer.put(0.toByte()) }
         } else {
-            buffer.putInt(item.iSeed)
+            // Ensure iSeed is not 0
+            val seed = if (item.iSeed == 0) kotlin.random.Random.nextInt(1, Int.MAX_VALUE) else item.iSeed
+            buffer.putInt(seed)
             buffer.putShort(0) // iCreateInfo
+            // Ensure itemId is cast properly from the model's itemId field
             buffer.putShort(item.itemId.toShort())
             buffer.put(0.toByte()) // bId
             buffer.put(item.durability.toByte())
