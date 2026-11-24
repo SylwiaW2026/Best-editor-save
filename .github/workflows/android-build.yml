@@ -2,9 +2,9 @@ name: Android CI and Release
 
 on:
   push:
-    branches: ["main"]
+    branches: ["feature/native-save-bridge"]
   pull_request:
-    branches: ["main"]
+    branches: ["feature/native-save-bridge"]
 
 permissions:
   contents: read
@@ -54,7 +54,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish GitHub Release on main
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feature/native-save-bridge'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}-${{ github.run_attempt }}
