@@ -96,6 +96,7 @@ object ItemArmory {
         // ==========================================
         DiabloItem(
             name = "Windforce",
+            itemId = 31,
             baseType = "Long War Bow",
             quality = ItemQuality.UNIQUE,
             minDamage = 1,
@@ -114,6 +115,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Eaglehorn",
+            itemId = 32,
             baseType = "Composite Bow",
             quality = ItemQuality.UNIQUE,
             minDamage = 4,
@@ -131,6 +133,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Deadlier Hunter",
+            itemId = 33,
             baseType = "Short Bow",
             quality = ItemQuality.UNIQUE,
             minDamage = 3,
@@ -146,6 +149,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Blackoak Bow",
+            itemId = 34,
             baseType = "Long Bow",
             quality = ItemQuality.UNIQUE,
             minDamage = 2,
@@ -161,6 +165,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "The Needler",
+            itemId = 35,
             baseType = "Short Bow",
             quality = ItemQuality.UNIQUE,
             minDamage = 1,
@@ -180,6 +185,7 @@ object ItemArmory {
         // ==========================================
         DiabloItem(
             name = "Arch-Angel's Staff of Apocalypse",
+            itemId = 501,
             baseType = "War Staff",
             quality = ItemQuality.MAGIC,
             prefix = "Arch-Angel's",
@@ -198,6 +204,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Naj's Puzzler",
+            itemId = 36,
             baseType = "Long Staff",
             quality = ItemQuality.UNIQUE,
             charges = 57,
@@ -213,6 +220,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Staff of Shadows",
+            itemId = 37,
             baseType = "Quarterstaff",
             quality = ItemQuality.UNIQUE,
             minDamage = 6,
@@ -228,6 +236,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Gleamsong",
+            itemId = 38,
             baseType = "Short Staff",
             quality = ItemQuality.UNIQUE,
             charges = 30,
@@ -242,6 +251,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Mindcry",
+            itemId = 39,
             baseType = "Long Staff",
             quality = ItemQuality.UNIQUE,
             minDamage = 4,
@@ -258,6 +268,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Thundercall",
+            itemId = 40,
             baseType = "Composite Staff",
             quality = ItemQuality.UNIQUE,
             charges = 25,
@@ -276,6 +287,7 @@ object ItemArmory {
         // ==========================================
         DiabloItem(
             name = "Messerschmidt's Reaver",
+            itemId = 10,
             baseType = "Great Axe",
             quality = ItemQuality.UNIQUE,
             minDamage = 12,
@@ -294,6 +306,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "The Butcher's Cleaver",
+            itemId = 11,
             baseType = "Cleaver",
             quality = ItemQuality.UNIQUE,
             minDamage = 4,
@@ -342,6 +355,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "The Dreamflange",
+            itemId = 14,
             baseType = "Mace",
             quality = ItemQuality.UNIQUE,
             minDamage = 3,
@@ -358,6 +372,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Civerb's Cudgel",
+            itemId = 15,
             baseType = "Club",
             quality = ItemQuality.UNIQUE,
             minDamage = 1,
@@ -376,6 +391,7 @@ object ItemArmory {
         // ==========================================
         DiabloItem(
             name = "Godly Plate of the Whale",
+            itemId = 23,
             baseType = "Full Plate Mail",
             quality = ItemQuality.MAGIC,
             prefix = "Godly",
@@ -394,6 +410,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Arkaine's Valor",
+            itemId = 2,
             baseType = "Splint Mail",
             quality = ItemQuality.UNIQUE,
             armorClass = 25,
@@ -408,6 +425,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Demonspike Coat",
+            itemId = 16,
             baseType = "Full Plate Mail",
             quality = ItemQuality.UNIQUE,
             armorClass = 100,
@@ -422,6 +440,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Naj's Light Plate",
+            itemId = 17,
             baseType = "Light Plate",
             quality = ItemQuality.UNIQUE,
             armorClass = 45,
@@ -437,6 +456,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "The Rainbow Cloak",
+            itemId = 18,
             baseType = "Cloak",
             quality = ItemQuality.UNIQUE,
             armorClass = 12,
@@ -453,6 +473,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Leather of Aut",
+            itemId = 19,
             baseType = "Hard Leather Armor",
             quality = ItemQuality.UNIQUE,
             armorClass = 15,
@@ -467,6 +488,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Bovine Plate",
+            itemId = 20,
             baseType = "Cow Hide Mail",
             quality = ItemQuality.UNIQUE,
             armorClass = 150,
@@ -481,6 +503,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "The Gladiator's Bane",
+            itemId = 21,
             baseType = "Studded Leather",
             quality = ItemQuality.UNIQUE,
             armorClass = 25,
@@ -499,6 +522,7 @@ object ItemArmory {
         // ==========================================
         DiabloItem(
             name = "The Thinking Cap",
+            itemId = 41,
             baseType = "Skull Cap",
             quality = ItemQuality.UNIQUE,
             armorClass = 2,
@@ -515,6 +539,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Veil of Steel",
+            itemId = 42,
             baseType = "Great Helm",
             quality = ItemQuality.UNIQUE,
             armorClass = 18,
@@ -531,6 +556,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Gotterdamerung",
+            itemId = 43,
             baseType = "Great Helm",
             quality = ItemQuality.UNIQUE,
             armorClass = 60,
@@ -544,6 +570,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Royal Crest of Alton",
+            itemId = 44,
             baseType = "Crown",
             quality = ItemQuality.UNIQUE,
             armorClass = 12,
@@ -560,6 +587,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Harlequin Crest",
+            itemId = 45,
             baseType = "Cap",
             quality = ItemQuality.UNIQUE,
             armorClass = 2,
@@ -575,6 +603,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Overlord's Helm",
+            itemId = 46,
             baseType = "Great Helm",
             quality = ItemQuality.UNIQUE,
             armorClass = 15,
@@ -590,6 +619,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Helm of Spirits",
+            itemId = 47,
             baseType = "Helm",
             quality = ItemQuality.UNIQUE,
             armorClass = 8,
@@ -607,6 +637,7 @@ object ItemArmory {
         // ==========================================
         DiabloItem(
             name = "Stormshield",
+            itemId = 48,
             baseType = "Gothic Shield",
             quality = ItemQuality.UNIQUE,
             armorClass = 40,
@@ -620,6 +651,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Holy Defender",
+            itemId = 49,
             baseType = "Large Shield",
             quality = ItemQuality.UNIQUE,
             armorClass = 15,
@@ -633,6 +665,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "The Dragon's Breach",
+            itemId = 50,
             baseType = "Kite Shield",
             quality = ItemQuality.UNIQUE,
             armorClass = 18,
@@ -646,6 +679,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Blackoak Shield",
+            itemId = 51,
             baseType = "Small Shield",
             quality = ItemQuality.UNIQUE,
             armorClass = 18,
@@ -660,6 +694,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Deflector",
+            itemId = 52,
             baseType = "Buckler",
             quality = ItemQuality.UNIQUE,
             armorClass = 10,
@@ -676,6 +711,7 @@ object ItemArmory {
         // ==========================================
         DiabloItem(
             name = "Obsidian Ring of the Zodiac",
+            itemId = 600,
             baseType = "Ring",
             quality = ItemQuality.MAGIC,
             prefix = "Obsidian",
