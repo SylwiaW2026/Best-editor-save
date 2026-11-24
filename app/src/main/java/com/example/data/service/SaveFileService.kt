@@ -19,6 +19,26 @@ class SaveFileService {
      * The original bytes are backed up before the staged archive is modified.
      * Only fields currently supported by NativeSaveBridge.patchField are patched.
      */
+    private fun serializeItem(item: com.example.data.model.DiabloItem?): ByteArray {
+        val buffer = java.nio.ByteBuffer.allocate(19).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        if (item == null) {
+            buffer.putInt(0) // iSeed=0 for empty
+            repeat(15) { buffer.put(0.toByte()) }
+        } else {
+            buffer.putInt(item.iSeed)
+            buffer.putShort(0) // iCreateInfo
+            buffer.putShort(item.itemId.toShort())
+            buffer.put(0.toByte()) // bId
+            buffer.put(item.durability.toByte())
+            buffer.put(item.maxDurability.toByte())
+            buffer.put(0.toByte()) // bCh
+            buffer.put(0.toByte()) // bMCh
+            buffer.putShort(0) // wValue
+            buffer.putInt(0) // dwBuff
+        }
+        return buffer.array()
+    }
+
     fun exportNativeSave(
         originalBytes: ByteArray,
         hero: HeroCharacter,
@@ -63,8 +83,24 @@ class SaveFileService {
             patch("manaBase", hero.baseMana.toLong() * SaveConstants.HP_MANA_SCALE_FACTOR)
             patch("maxManaBase", hero.maxMana.toLong() * SaveConstants.HP_MANA_SCALE_FACTOR)
 
-            // Do not rewrite ItemPack arrays yet: the UI model cannot round-trip all
-            // native/mod-specific fields. Preserve original inventory bytes unchanged.
+            // Serialize InvBody
+            val invBodyBuffer = java.nio.ByteBuffer.allocate(7 * 19)
+            val slots = arrayOf(
+                com.example.data.model.EquipSlot.HEAD, com.example.data.model.EquipSlot.NECK, com.example.data.model.EquipSlot.TORSO, 
+                com.example.data.model.EquipSlot.LEFT_HAND, com.example.data.model.EquipSlot.RIGHT_HAND, 
+                com.example.data.model.EquipSlot.LEFT_RING, com.example.data.model.EquipSlot.RIGHT_RING
+            )
+            for (slot in slots) {
+                invBodyBuffer.put(serializeItem(hero.equipment[slot]))
+            }
+            patch("invBody", invBodyBuffer.array())
+
+            // Serialize InvList
+            val invListBuffer = java.nio.ByteBuffer.allocate(40 * 19)
+            for (i in 0 until 40) {
+                invListBuffer.put(serializeItem(hero.inventory.getOrNull(i)))
+            }
+            patch("invList", invListBuffer.array())
 
             NativeSaveBridge.writeHero(
                 stagedArchive.absolutePath,

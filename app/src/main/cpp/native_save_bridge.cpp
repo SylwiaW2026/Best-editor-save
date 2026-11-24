@@ -183,14 +183,14 @@ Java_com_example_data_parser_NativeSaveBridge_patchField(
 
             if (name == "invBody") {
                 if (valueSize != NUM_INVLOC * sizeof(ItemPack)) {
-                    LogInfo("PatchField: invBody size mismatch");
+                    LogInfo("PatchField: invBody size mismatch: expected " + std::to_string(NUM_INVLOC * sizeof(ItemPack)) + " got " + std::to_string(valueSize));
                     ThrowJava(env, "java/lang/IllegalArgumentException", "invBody size mismatch");
                     return nullptr;
                 }
                 std::memcpy(reinterpret_cast<uint8_t*>(bytes.get()) + offsetof(PlayerPack, InvBody), valueBytes.get(), valueSize);
             } else if (name == "invList") {
                 if (valueSize != InventoryGridCells * sizeof(ItemPack)) {
-                    LogInfo("PatchField: invList size mismatch");
+                    LogInfo("PatchField: invList size mismatch: expected " + std::to_string(InventoryGridCells * sizeof(ItemPack)) + " got " + std::to_string(valueSize));
                     ThrowJava(env, "java/lang/IllegalArgumentException", "invList size mismatch");
                     return nullptr;
                 }
