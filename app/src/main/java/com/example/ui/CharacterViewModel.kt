@@ -542,6 +542,7 @@ class CharacterViewModel : ViewModel() {
         }
         
         val equipment = mutableMapOf<EquipSlot, DiabloItem>()
+        val inventory = mutableListOf<DiabloItem>()
         val slots = arrayOf(
             EquipSlot.HEAD, EquipSlot.NECK, EquipSlot.TORSO, 
             EquipSlot.LEFT_HAND, EquipSlot.RIGHT_HAND, 
@@ -549,10 +550,15 @@ class CharacterViewModel : ViewModel() {
         )
         // pack.h: sizeof(ItemPack)=19, InvBody offset=0x7C.
         for (i in slots.indices) {
-            parseItem(0x7C + i * 19)?.let { equipment[slots[i]] = it }
+            parseItem(0x7C + i * 19)?.let { item ->
+                if (item.inferredSlot == slots[i]) {
+                    equipment[slots[i]] = item
+                } else {
+                    inventory.add(item)
+                }
+            }
         }
 
-        val inventory = mutableListOf<DiabloItem>()
         // pack.h: InvList offset=0x101 (0x7C + 7 * 19).
         for (i in 0 until 40) {
             parseItem(0x101 + i * 19)?.let { inventory.add(it) }
