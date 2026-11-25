@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "@openrouter/sdk": "^1.5.137"
+  },
+  "allowScripts": {
+    "@openrouter/sdk@1.5.137": true
+  }
+}
