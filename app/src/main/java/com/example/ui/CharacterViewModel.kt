@@ -544,18 +544,14 @@ class CharacterViewModel : ViewModel() {
         val equipment = mutableMapOf<EquipSlot, DiabloItem>()
         val inventory = mutableListOf<DiabloItem>()
         val slots = arrayOf(
-            EquipSlot.HEAD, EquipSlot.TORSO, EquipSlot.LEFT_HAND, 
-            EquipSlot.RIGHT_HAND, EquipSlot.NECK, EquipSlot.LEFT_RING, 
-            EquipSlot.RIGHT_RING
+            EquipSlot.HEAD, EquipSlot.LEFT_RING, EquipSlot.RIGHT_RING, 
+            EquipSlot.NECK, EquipSlot.LEFT_HAND, EquipSlot.RIGHT_HAND, 
+            EquipSlot.TORSO
         )
         // pack.h: sizeof(ItemPack)=19, InvBody offset=0x7C.
         for (i in slots.indices) {
             parseItem(0x7C + i * 19)?.let { item ->
-                if (item.inferredSlot == slots[i]) {
-                    equipment[slots[i]] = item
-                } else {
-                    inventory.add(item)
-                }
+                equipment[slots[i]] = item
             }
         }
 

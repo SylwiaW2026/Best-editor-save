@@ -94,10 +94,10 @@ class SaveFileService {
             // Serialize InvBody
             val invBodyBuffer = java.nio.ByteBuffer.allocate(7 * 19)
             val slots = arrayOf(
-                com.example.data.model.EquipSlot.HEAD, com.example.data.model.EquipSlot.TORSO, 
+                com.example.data.model.EquipSlot.HEAD, com.example.data.model.EquipSlot.LEFT_RING, 
+                com.example.data.model.EquipSlot.RIGHT_RING, com.example.data.model.EquipSlot.NECK, 
                 com.example.data.model.EquipSlot.LEFT_HAND, com.example.data.model.EquipSlot.RIGHT_HAND, 
-                com.example.data.model.EquipSlot.NECK, com.example.data.model.EquipSlot.LEFT_RING, 
-                com.example.data.model.EquipSlot.RIGHT_RING
+                com.example.data.model.EquipSlot.TORSO
             )
             for (slot in slots) {
                 invBodyBuffer.put(serializeItem(hero.equipment[slot]))
