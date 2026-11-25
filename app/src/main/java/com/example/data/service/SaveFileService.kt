@@ -31,13 +31,13 @@ class SaveFileService {
             buffer.putShort(0) // iCreateInfo
             // Ensure itemId is cast properly from the model's itemId field
             buffer.putShort(item.itemId.toShort())
-            buffer.put(0.toByte()) // bId
+            buffer.put(item.bId.toByte()) // bId
             buffer.put(item.durability.toByte())
             buffer.put(item.maxDurability.toByte())
             buffer.put(0.toByte()) // bCh
             buffer.put(0.toByte()) // bMCh
-            buffer.putShort(0) // wValue
-            buffer.putInt(0) // dwBuff
+            buffer.putShort(item.wValue.toShort()) // wValue
+            buffer.putInt(item.dwBuff) // dwBuff
         }
         return buffer.array()
     }
@@ -94,9 +94,10 @@ class SaveFileService {
             // Serialize InvBody
             val invBodyBuffer = java.nio.ByteBuffer.allocate(7 * 19)
             val slots = arrayOf(
-                com.example.data.model.EquipSlot.HEAD, com.example.data.model.EquipSlot.NECK, com.example.data.model.EquipSlot.TORSO, 
+                com.example.data.model.EquipSlot.HEAD, com.example.data.model.EquipSlot.TORSO, 
                 com.example.data.model.EquipSlot.LEFT_HAND, com.example.data.model.EquipSlot.RIGHT_HAND, 
-                com.example.data.model.EquipSlot.LEFT_RING, com.example.data.model.EquipSlot.RIGHT_RING
+                com.example.data.model.EquipSlot.NECK, com.example.data.model.EquipSlot.LEFT_RING, 
+                com.example.data.model.EquipSlot.RIGHT_RING
             )
             for (slot in slots) {
                 invBodyBuffer.put(serializeItem(hero.equipment[slot]))
