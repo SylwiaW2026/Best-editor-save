@@ -8,6 +8,7 @@ import {
   FolderArchive,
   Upload,
   Download,
+  Sparkles,
 } from 'lucide-react';
 import { EditorTab, GAME_MOD_CONFIGS } from '../types/diablo';
 import { useCharacter } from '../context/CharacterContext';
@@ -23,20 +24,40 @@ const TAB_ITEMS: Array<{
   { tab: EditorTab.INVENTORY, label: 'Inventory', icon: Backpack },
   { tab: EditorTab.ARMORY, label: 'Armory', icon: Shield },
   { tab: EditorTab.SAVES, label: 'Saves & MPQ', icon: FolderArchive },
+  { tab: EditorTab.AI_VAULT, label: 'Cloud & AI Oracle', icon: Sparkles },
 ];
 
 export function triggerBinaryDownload(bytes: Uint8Array, filename: string): void {
+  if (!bytes || bytes.byteLength === 0) {
+    throw new Error('Cannot export empty file (0 bytes).');
+  }
+
+  // Ensure an independent Uint8Array copy to avoid offset or detached-buffer bugs
   const copy = new Uint8Array(bytes.byteLength);
   copy.set(bytes);
   const blob = new Blob([copy], { type: 'application/octet-stream' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
+  a.style.display = 'none';
   a.href = url;
   a.download = filename;
+  a.rel = 'noopener';
   document.body.appendChild(a);
   a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+
+  // Crucial fix: Delay cleanup by 60 seconds.
+  // Immediate synchronous URL.revokeObjectURL(url) causes Chromium / Safari / WebView
+  // to terminate the asynchronous blob stream early, downloading an empty 0-byte file!
+  setTimeout(() => {
+    try {
+      if (document.body.contains(a)) {
+        document.body.removeChild(a);
+      }
+      URL.revokeObjectURL(url);
+    } catch {
+      // ignore cleanup errors
+    }
+  }, 60000);
 }
 
 export const TopBar: React.FC = () => {
@@ -81,6 +102,9 @@ export const TopBar: React.FC = () => {
   const handleQuickExport = () => {
     try {
       const mpqBytes = exportSaveMpqBytes();
+      if (!mpqBytes || mpqBytes.length === 0) {
+        throw new Error('Generated save is empty (0 bytes).');
+      }
       triggerBinaryDownload(mpqBytes, defaultFilename);
       showMessage(
         `Exported ${defaultFilename} (${mpqBytes.length.toLocaleString()} bytes)`
