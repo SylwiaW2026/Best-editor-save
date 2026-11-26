@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cinzel", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-diablo-bg: #0C0908;
+  --color-diablo-surface: #161210;
+  --color-diablo-surface-variant: #221B18;
+  --color-diablo-surface-elevated: #2C221F;
+
+  --color-blood-red: #C82323;
+  --color-blood-red-bright: #EE3535;
+  --color-blood-red-dark: #751212;
+
+  --color-demonic-gold: #E5B044;
+  --color-demonic-gold-bright: #FFD464;
+  --color-demonic-gold-dark: #9E7422;
+
+  --color-arcane-blue: #2D7BDE;
+  --color-arcane-blue-bright: #5AA1FF;
+  --color-arcane-blue-dark: #17427C;
+
+  --color-mana-globe: #2A59BD;
+  --color-life-globe: #B51A1A;
+
+  --color-unique-gold: #FFCC33;
+  --color-magic-blue: #4C8CFF;
+  --color-normal-white: #E8E0D5;
+  --color-bone-gray: #A59B93;
+  --color-dark-border: #3B2F2A;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #0C0908;
+    color: #E8E0D5;
+  }
+
+  h1, h2, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom range slider styling matching Diablo dark gothic aesthetic */
+input[type="range"].diablo-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: #3B2F2A;
+  outline: none;
+}
+
+input[type="range"].diablo-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--slider-color, #FFD464);
+  border: 2px solid #0C0908;
+  cursor: pointer;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type="range"].diablo-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+input[type="range"].diablo-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--slider-color, #FFD464);
+  border: 2px solid #0C0908;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -1,62 +1,21 @@
-# Best_editor_4-in_one
+# Remix DevilutionX Editor
 
-Androidowy edytor postaci i zapisów Diablo/DevilutionX, oparty na Kotlinie, Jetpack Compose i natywnym JNI.
+Web-based character and save game editor for **DevilutionX**, **Diablo 1**, **Hellfire**, **Middle Earth Mod**, and **VKDMod**, rewritten in React, TypeScript, Vite, and Tailwind CSS.
 
-## Ekran główny
+## Core Features
 
-HomeScreen pokazuje imię, klasę, poziom i szybkie atrybuty. Po imporcie prawidłowego MPQ przycisk zapisu korzysta z NativeSaveBridge: archiwum jest kopiowane do pliku roboczego, przed zmianą tworzona jest kopia .bak w prywatnym katalogu aplikacji, a writeHero() zapisuje zmodyfikowany PlayerPack do kopii. Bez załadowanego MPQ zachowany jest dotychczasowy eksport SaveFileService.
+- **Native Binary MPQ Save Engine (Client-Side)**: Pure TypeScript implementation of Storm MPQ archive parsing/writing, PKWare DCL compression/decompression (`implode` / `explode`), DevilutionX X-SHA-1 codec encryption, and raw `PlayerPack` (1266-byte) editing for `.sv` and `.hsv` save files while preserving untouched MPQ entries and padding bytes.
+- **Noctonic DEADitor JSON Compatibility**: Import, export, copy, and paste full Noctonic DEADitor character JSON snapshots.
+- **Hero & Progression Editor**: Edit character name, class (`Warrior`, `Rogue`, `Sorcerer`, `Monk`, `Bard`, `Barbarian`), level/XP, gold, dungeon floor, difficulty, game mod, and multiplayer slot configuration (`single_0..3`, `multi_0..3`).
+- **Stats, Attributes & Orbs**: Interactive Life and Mana globes, fixed-point HP/Mana sliders (`* 64` binary encoding), Mana Shield toggle, class-capped core attributes, combat ratings, and elemental resistances.
+- **Spellbook (32 Spells)**: Search and filter across Fire, Lightning, Arcane, Support, and Hellfire schools with per-spell level sliders and one-click `Max All (15)`.
+- **Equipment Paperdoll, Belt & Armory**: 7-slot equipment paperdoll (`Head`, `Torso`, `Main Hand`, `Off Hand`, `Neck`, `Ring 1`, `Ring 2`), 8-slot speed belt, 40-slot backpack with 10x4 `InvGrid` packing, class-recommended loadouts, and searchable multi-mod Armory catalog.
+- **MPQ Inspector & Backup Vault**: Inspect MPQ headers, block tables, internal entries, and hex dumps, plus save and restore character snapshots in `localStorage`.
 
-Natywny zapis aktualizuje wyłącznie pola obsługiwane przez patchField (poziom, klasę, bazowe atrybuty, stat points, XP, złoto oraz bazowe i maksymalne HP/MP). Imię, ekwipunek, czary i pozostałe pola nie są jeszcze mapowane do PlayerPack i pozostają bez zmian w oryginalnym wpisie. Kopia .bak jest przechowywana w prywatnym katalogu plików aplikacji; nie jest automatycznie widoczna w katalogu zapisów gry.
+## Tech Stack
 
-## Architektura
-
-- Kotlin + Jetpack Compose / Material 3: UI.
-- CharacterViewModel: stan postaci w StateFlow oraz akcje edycji.
-- Warstwa danych: modele, parsery i usługi plików.
-- JNI/C++: NativeSaveBridge udostępnia readHero, patchField i writeHero.
-- CMake + Android NDK: budują bibliotekę natywną opartą na diablo_character_editor_build. Mostek aktualizuje wpis MPQ „hero”; nie uruchamia programu CLI.
-
-## Format plików
-
-- .sv — zapisy Diablo/DevilutionX w trybie single-player lub multiplayer, zależnie od wariantu.
-- .hsv — zapisy Hellfire. Rozszerzenie nie określa samo z siebie trybu multiplayer.
-- Nie wszystkie mody i warianty archiwów są potwierdzone.
-
-## Budowanie
-
-1. Zainstaluj Android Studio, JDK 17, Android SDK i Android NDK.
-2. Otwórz projekt w Android Studio i zaakceptuj wymagane SDK/NDK.
-3. Jeśli źródło natywne jest submodulem: `git submodule update --init --recursive`.
-4. Uruchom `./gradlew assembleDebug` (Windows: `gradlew.bat assembleDebug`).
-
-GitHub Actions buduje APK na push do main oraz pull request do main. Po pushu do main workflow publikuje APK w GitHub Release. NDK/CMake są używane przez externalNativeBuild.
-
-## Dodawanie pola do edytora
-
-1. Dodaj pole do modelu postaci z określeniem typu i dopuszczalnego zakresu.
-2. Dodaj metodę aktualizacji w CharacterViewModel, używając niezmiennego copy(...) i StateFlow.
-3. Dodaj kontrolkę Compose i callback do właściwego ekranu.
-4. Jeśli pole jest serializowane: zweryfikuj strukturę i offset PlayerPack; dodaj obsługę NativeSaveBridge.patchField z offsetof oraz walidacją zakresu.
-5. Zaktualizuj parser/serializer, dokumentację i testy jednostkowe.
-6. Zachowuj nieznane/zarezerwowane bajty. Nie modyfikuj oryginalnego pliku bez kopii.
-
-## Postępy (Gałąź feature/native-save-bridge)
-
-W tej sesji wykonano gruntowny remont mechanizmu komunikacji z natywnym parserem C++:
-- **Stabilizacja JNI**: Pełna synchronizacja flag (Multiplayer, Hellfire, Spawn) między Kotlinem a C++.
-- **Robust Import**: Mechanizm automatycznego ponawiania prób odczytu przy błędnych flagach oraz obsługa specyficznych rozmiarów plików z modów (np. VKDMod).
-- **Poprawa SAF**: Prawidłowe pobieranie nazw plików (DISPLAY_NAME) z systemowego pickera Androida.
-- **Diagnostyka**: Rozbudowane logowanie błędów w UI i konsoli systemowej dla łatwiejszego rozwiązywania problemów z formatami plików.
-- **Architektura**: Centralizacja stałych i parametrów technicznych zapisu w `SaveConstants`.
-
-## Znane problemy
-
-- Edycja ekwipunku i czarów nie jest jeszcze zmapowana w tej wersji.
-- Brakuje pełnego zestawu testów round-trip na reprezentatywnych prawdziwych plikach .sv i .hsv z różnymi wersjami/modami.
-- Zapis natywny wymaga walidacji na prawdziwych plikach i w grze; obecne mapowanie obejmuje tylko wymienione wyżej pola.
-- Nie wszystkie alternatywne parsery Kotlinowe obsługują pełne struktury MPQ.
-- Zmiany zapisów są ryzykowne; testuj kopie i sprawdź możliwość ponownego wczytania w grze.
-
-## Licencje
-
-Przed dystrybucją sprawdź licencje projektu oraz dołączonych komponentów natywnych.
+- **Frontend**: React 19, TypeScript, Vite 6, Tailwind CSS v4, Lucide Icons
+- **Commands**:
+  - `npm run dev` — Start development server on port 3000
+  - `npm run lint` — Type-check with `tsc --noEmit`
+  - `npm run build` — Build production bundle
