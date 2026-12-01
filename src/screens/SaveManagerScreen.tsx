@@ -84,13 +84,20 @@ export const SaveManagerScreen: React.FC = () => {
   };
 
   const handleExportJsonFile = () => {
-    const json = getNoctonicJson();
-    const bytes = new TextEncoder().encode(json);
-    const safeName = (character.name || 'hero')
-      .toLowerCase()
-      .replace(/[^a-z0-9_-]+/g, '_');
-    triggerBinaryDownload(bytes, `${safeName}_hero.json`);
-    showMessage(`Noctonic JSON exported (${bytes.length} bytes).`);
+    try {
+      const json = getNoctonicJson();
+      const bytes = new TextEncoder().encode(json);
+      if (!bytes || bytes.length === 0) {
+        throw new Error('Generated JSON is empty (0 bytes).');
+      }
+      const safeName = (character.name || 'hero')
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, '_');
+      triggerBinaryDownload(bytes, `${safeName}_hero.json`);
+      showMessage(`Noctonic JSON exported (${bytes.length.toLocaleString()} bytes).`);
+    } catch (err) {
+      showMessage(`JSON export failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
   };
 
   const handleCopyJson = async () => {

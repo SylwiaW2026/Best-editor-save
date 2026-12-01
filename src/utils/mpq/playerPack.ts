@@ -159,11 +159,22 @@ function serializeItemPack(
 
   const seed = item.iSeed && item.iSeed !== 0 ? item.iSeed : randomISeed();
   view.setUint32(offset, seed >>> 0, true);
-  view.setUint16(offset + 4, 0, true); // iCreateInfo
+
+  let createInfo = 0;
+  if (item.quality === ItemQuality.UNIQUE) {
+    createInfo = 0x2000 | ((item.itemIndex || 1) & 0xfff);
+  } else if (item.quality === ItemQuality.MAGIC) {
+    createInfo = 0x1000;
+  }
+  view.setUint16(offset + 4, createInfo, true);
   view.setUint16(offset + 6, item.itemId & 0xffff, true);
-  out[offset + 8] = item.bId & 0xff;
-  out[offset + 9] = item.durability & 0xff;
-  out[offset + 10] = item.maxDurability & 0xff;
+  out[offset + 8] = 1; // bId = 1 (Always identified so items never show up as unindentified/red garbage in game)
+  
+  const isInd = item.isIndestructible || item.maxDurability === 255;
+  const dur = isInd ? 255 : (item.durability > 0 ? item.durability : 50);
+  const mDur = isInd ? 255 : (item.maxDurability > 0 ? item.maxDurability : 50);
+  out[offset + 9] = dur & 0xff;
+  out[offset + 10] = mDur & 0xff;
   out[offset + 11] = item.charges & 0xff;
   out[offset + 12] = item.maxCharges & 0xff;
   view.setUint16(offset + 13, item.wValue & 0xffff, true);
@@ -356,25 +367,19 @@ export function patchNativePlayerPack(
   );
 
   // 4. Spells & Memorized spell bitmask
-  let memLo = 0;
-  let memHi = 0;
+  let memMask = 0n;
   raw.fill(0, OFFSET_SPL_LVL, OFFSET_SPL_LVL + 37);
   for (const [spellId, lvl] of Object.entries(hero.spellLevels)) {
     const binIdx = SPELL_ID_TO_BINARY_INDEX[spellId];
     if (binIdx !== undefined && binIdx >= 0 && binIdx < 37 && lvl > 0) {
       raw[OFFSET_SPL_LVL + binIdx] = Math.max(1, Math.min(15, lvl));
-      if (binIdx < 32) {
-        memLo = (memLo | (1 << binIdx)) >>> 0;
-      } else {
-        memHi = (memHi | (1 << (binIdx - 32))) >>> 0;
-      }
+      memMask |= (1n << BigInt(binIdx));
     }
   }
-  // Merge bitmask into existing memorized spells low/high
-  const prevLo = view.getUint32(OFFSET_MEM_SPELLS, true);
-  const prevHi = view.getUint32(OFFSET_MEM_SPELLS + 4, true);
-  view.setUint32(OFFSET_MEM_SPELLS, (prevLo | memLo) >>> 0, true);
-  view.setUint32(OFFSET_MEM_SPELLS + 4, (prevHi | memHi) >>> 0, true);
+  const memLo = Number(memMask & 0xffffffffn) >>> 0;
+  const memHi = Number((memMask >> 32n) & 0xffffffffn) >>> 0;
+  view.setUint32(OFFSET_MEM_SPELLS, memLo, true);
+  view.setUint32(OFFSET_MEM_SPELLS + 4, memHi, true);
 
   // 5. InvBody[7]
   for (let i = 0; i < INV_BODY_SLOT_ORDER.length; i++) {

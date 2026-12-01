@@ -492,6 +492,7 @@ export enum EditorTab {
   INVENTORY = 'INVENTORY',
   ARMORY = 'ARMORY',
   SAVES = 'SAVES',
+  AI_VAULT = 'AI_VAULT',
 }
 
 export interface SavedVaultHero {

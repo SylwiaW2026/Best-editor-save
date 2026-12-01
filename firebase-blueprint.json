@@ -1,0 +1,42 @@
+{
+  "entities": {
+    "saved_characters": {
+      "name": "saved_characters",
+      "properties": {
+        "id": { "type": "STRING", "description": "Unique save identifier" },
+        "userId": { "type": "STRING", "description": "Owner Google UID" },
+        "name": { "type": "STRING", "description": "Hero name" },
+        "heroClass": { "type": "STRING", "description": "Character class" },
+        "level": { "type": "NUMBER", "description": "Character level" },
+        "dataJson": { "type": "STRING", "description": "Serialized Noctonic JSON or save payload" },
+        "updatedAt": { "type": "TIMESTAMP", "description": "Last save timestamp" }
+      },
+      "required": ["id", "userId", "name", "heroClass", "level", "dataJson", "updatedAt"]
+    },
+    "chat_messages": {
+      "name": "chat_messages",
+      "properties": {
+        "id": { "type": "STRING", "description": "Message ID" },
+        "userId": { "type": "STRING", "description": "User UID" },
+        "sender": { "type": "STRING", "description": "user or oracle" },
+        "text": { "type": "STRING", "description": "Message content" },
+        "timestamp": { "type": "TIMESTAMP", "description": "Time sent" }
+      },
+      "required": ["id", "userId", "sender", "text", "timestamp"]
+    }
+  },
+  "firestore": {
+    "paths": {
+      "/users/{userId}/saved_characters/{charId}": {
+        "schema": "saved_characters",
+        "read": "request.auth != null && request.auth.uid == userId",
+        "write": "request.auth != null && request.auth.uid == userId"
+      },
+      "/users/{userId}/chat_messages/{msgId}": {
+        "schema": "chat_messages",
+        "read": "request.auth != null && request.auth.uid == userId",
+        "write": "request.auth != null && request.auth.uid == userId"
+      }
+    }
+  }
+}

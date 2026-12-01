@@ -23,7 +23,11 @@ function godlyItem(
     it.name.toLowerCase().includes(frag)
   );
   if (found) {
-    return { ...found, iSeed: found.iSeed || randomISeed() };
+    return {
+      ...found,
+      id: `${found.id}_${slot || Math.random().toString(36).substring(2, 6)}`,
+      iSeed: found.iSeed || randomISeed(),
+    };
   }
   return {
     id: `fallback_${frag.replace(/[^a-z0-9]+/g, '_')}`,

@@ -50,14 +50,76 @@ type ItemSeedInput = Omit<
 > &
   Partial<DiabloItem>;
 
+function getBaseItemIndex(baseType: string, explicitId?: number): number {
+  if (explicitId !== undefined && explicitId >= 0 && explicitId <= 85) {
+    return explicitId;
+  }
+  const bt = baseType.toLowerCase();
+  if (bt.includes('dagger') || bt.includes('blade') || bt.includes('sting') || bt.includes('morgul')) return 0;
+  if (bt.includes('short sword') || bt.includes('saber')) return 2;
+  if (bt.includes('scimitar') || bt.includes('broad sword') || bt.includes('orcrist')) return 5;
+  if (bt.includes('long sword') || bt.includes('elven longsword') || bt.includes('glamdring')) return 6;
+  if (bt.includes('bastard sword')) return 7;
+  if (bt.includes('two-handed') || bt.includes('great sword') || bt.includes('narsil') || bt.includes('andúril')) return 9;
+  
+  if (bt.includes('bow')) {
+    if (bt.includes('war') || bt.includes('galadhrim')) return 16;
+    if (bt.includes('long')) return 12;
+    if (bt.includes('composite') || bt.includes('legolas')) return 13;
+    return 10;
+  }
+  
+  if (bt.includes('spear') || bt.includes('aeglos')) return 17;
+  if (bt.includes('club') || bt.includes('spiked')) return 18;
+  if (bt.includes('mace') || bt.includes('morning star')) return 26;
+  if (bt.includes('flail')) return 28;
+  if (bt.includes('hammer') || bt.includes('maul') || bt.includes('grond')) return 29;
+  if (bt.includes('axe') || bt.includes('cleaver') || bt.includes('gimli')) return 32;
+  if (bt.includes('staff')) return 31;
+
+  if (bt.includes('rag')) return 36;
+  if (bt.includes('leather')) return 37;
+  if (bt.includes('studded')) return 39;
+  if (bt.includes('ring mail')) return 40;
+  if (bt.includes('chain mail')) return 41;
+  if (bt.includes('scale')) return 42;
+  if (bt.includes('breast')) return 43;
+  if (bt.includes('splint')) return 44;
+  if (bt.includes('plate mail') || bt.includes('mithril')) return 45;
+  if (bt.includes('field')) return 46;
+  if (bt.includes('gothic plate')) return 47;
+  if (bt.includes('full plate') || bt.includes('chaos')) return 48;
+
+  if (bt.includes('cap')) return 49;
+  if (bt.includes('skull')) return 50;
+  if (bt.includes('helm') || bt.includes('witch-king')) return 51;
+  if (bt.includes('great helm')) return 52;
+  if (bt.includes('crown') || bt.includes('angmar') || bt.includes('thranduil')) return 53;
+
+  if (bt.includes('buckler')) return 55;
+  if (bt.includes('small shield')) return 56;
+  if (bt.includes('large shield')) return 57;
+  if (bt.includes('kite') || bt.includes('boromir')) return 58;
+  if (bt.includes('tower')) return 59;
+  if (bt.includes('gothic shield')) return 60;
+
+  if (bt.includes('ring')) return 61;
+  if (bt.includes('amulet') || bt.includes('phial') || bt.includes('arwen')) return 62;
+  if (bt.includes('potion')) return 74;
+  if (bt.includes('scroll')) return 82;
+  if (bt.includes('oil')) return 84;
+
+  return 2;
+}
+
 function makeItem(input: ItemSeedInput, idxSeed: number): DiabloItem {
   const slug = input.name
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_|_$/g, '');
   return {
-    id: `armory_${slug}_${idxSeed}`,
-    itemId: input.itemId ?? 100 + idxSeed,
+    id: `armory_${slug}_${idxSeed}_${Math.random().toString(36).substring(2, 8)}`,
+    itemId: getBaseItemIndex(input.baseType, input.itemId),
     name: input.name,
     baseType: input.baseType,
     quality: input.quality ?? ItemQuality.NORMAL,
@@ -91,10 +153,10 @@ function makeItem(input: ItemSeedInput, idxSeed: number): DiabloItem {
     recommendedClasses: input.recommendedClasses ?? [],
     defaultSlot: input.defaultSlot,
     iSeed: input.iSeed ?? 0x10203040 + idxSeed * 7919,
-    itemIndex: input.itemIndex ?? 0,
-    bId: input.bId ?? 1,
-    wValue: input.wValue ?? 0,
-    dwBuff: input.dwBuff ?? 0,
+    itemIndex: input.itemIndex ?? (input.quality === ItemQuality.UNIQUE || input.quality === ItemQuality.MAGIC ? idxSeed : 0),
+    bId: 1,
+    wValue: input.wValue ?? 500,
+    dwBuff: input.dwBuff ?? (input.quality === ItemQuality.UNIQUE ? 0x1 : 0),
   };
 }
 
@@ -1041,10 +1103,10 @@ const RAW_ITEMS: ItemSeedInput[] = [
     gridHeight: 1,
   },
 
-  // MIDDLE EARTH MOD (LOTR) EXCLUSIVE ITEMS
+  // MIDDLE EARTH MOD (LOTR) EXCLUSIVE ITEMS (WITH VALID BASE ITEM IDs 0-85)
   {
     name: 'The One Ring',
-    itemId: 800,
+    itemId: 61,
     baseType: 'Ring of Power',
     quality: ItemQuality.UNIQUE,
     allAttributesBonus: 30,
@@ -1064,7 +1126,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Narsil (Sword of Elendil)',
-    itemId: 801,
+    itemId: 9,
     baseType: 'Two-Handed Blade',
     quality: ItemQuality.UNIQUE,
     minDamage: 25,
@@ -1083,7 +1145,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Andúril (Flame of the West)',
-    itemId: 802,
+    itemId: 9,
     baseType: 'Great Sword',
     quality: ItemQuality.UNIQUE,
     minDamage: 30,
@@ -1103,7 +1165,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Glamdring (Foe-Hammer)',
-    itemId: 803,
+    itemId: 6,
     baseType: 'Elven Longsword',
     quality: ItemQuality.UNIQUE,
     minDamage: 18,
@@ -1121,7 +1183,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Sting',
-    itemId: 804,
+    itemId: 0,
     baseType: 'Elven Dagger',
     quality: ItemQuality.UNIQUE,
     minDamage: 8,
@@ -1138,7 +1200,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Mithril Mail of Erebor',
-    itemId: 805,
+    itemId: 45,
     baseType: 'Mithril Coat',
     quality: ItemQuality.UNIQUE,
     armorClass: 180,
@@ -1157,7 +1219,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Helm of the Witch-King',
-    itemId: 806,
+    itemId: 51,
     baseType: 'Iron Crown of Angmar',
     quality: ItemQuality.UNIQUE,
     armorClass: 45,
@@ -1174,7 +1236,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Bow of the Galadhrim',
-    itemId: 807,
+    itemId: 16,
     baseType: 'Lothlórien Bow',
     quality: ItemQuality.UNIQUE,
     minDamage: 12,
@@ -1192,7 +1254,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Phial of Galadriel',
-    itemId: 808,
+    itemId: 62,
     baseType: 'Crystal Phial',
     quality: ItemQuality.UNIQUE,
     allAttributesBonus: 15,
@@ -1208,7 +1270,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Grond (Hammer of Underworld)',
-    itemId: 809,
+    itemId: 29,
     baseType: 'War Maul',
     quality: ItemQuality.UNIQUE,
     minDamage: 35,
@@ -1223,11 +1285,158 @@ const RAW_ITEMS: ItemSeedInput[] = [
     gridWidth: 2,
     gridHeight: 3,
   },
+  {
+    name: "Gimli's Battle-Axe",
+    itemId: 32,
+    baseType: 'Dwarven Battle-Axe',
+    quality: ItemQuality.UNIQUE,
+    minDamage: 22,
+    maxDamage: 48,
+    damageBonus: 210,
+    toHitBonus: 45,
+    strengthReq: 80,
+    hitPointsBonus: 40,
+    extraDescription: 'And my axe! Heavy Dwarven double-bitted war axe of Glóin lineage',
+    modOrigin: GameMod.MIDDLE_EARTH,
+    recommendedClasses: [HeroClass.WARRIOR, HeroClass.BARBARIAN],
+    defaultSlot: EquipSlot.LEFT_HAND,
+    gridWidth: 2,
+    gridHeight: 3,
+  },
+  {
+    name: "Legolas's Bow",
+    itemId: 13,
+    baseType: 'Galadhrim Composite Bow',
+    quality: ItemQuality.UNIQUE,
+    minDamage: 14,
+    maxDamage: 30,
+    damageBonus: 230,
+    toHitBonus: 90,
+    dexterityReq: 50,
+    extraDescription: 'Wood of the Golden Wood; never misses its mark in Mirkwood or Moria',
+    modOrigin: GameMod.MIDDLE_EARTH,
+    recommendedClasses: [HeroClass.ROGUE],
+    defaultSlot: EquipSlot.LEFT_HAND,
+    gridWidth: 2,
+    gridHeight: 3,
+  },
+  {
+    name: "Boromir's Shield of Gondor",
+    itemId: 58,
+    baseType: 'White Tree Kite Shield',
+    quality: ItemQuality.UNIQUE,
+    armorClass: 50,
+    strengthReq: 65,
+    hitPointsBonus: 35,
+    fireResist: 30,
+    extraDescription: 'Emblazoned with the White Tree of Gondor; stalwart defense at Amon Hen',
+    modOrigin: GameMod.MIDDLE_EARTH,
+    recommendedClasses: [HeroClass.WARRIOR, HeroClass.BARBARIAN, HeroClass.BARD],
+    defaultSlot: EquipSlot.RIGHT_HAND,
+    gridWidth: 2,
+    gridHeight: 3,
+  },
+  {
+    name: "Thranduil's Crown",
+    itemId: 53,
+    baseType: 'Woodland Crown',
+    quality: ItemQuality.UNIQUE,
+    armorClass: 30,
+    manaBonus: 50,
+    allAttributesBonus: 12,
+    magicResist: 30,
+    extraDescription: 'Crown of red leaves and berries woven by the Elvenking of Mirkwood',
+    modOrigin: GameMod.MIDDLE_EARTH,
+    recommendedClasses: [HeroClass.ROGUE, HeroClass.SORCERER],
+    defaultSlot: EquipSlot.HEAD,
+    gridWidth: 2,
+    gridHeight: 2,
+  },
+  {
+    name: "Ring of Barahir",
+    itemId: 61,
+    baseType: 'Elven Ring',
+    quality: ItemQuality.UNIQUE,
+    allAttributesBonus: 25,
+    hitPointsBonus: 40,
+    manaBonus: 40,
+    isIndestructible: true,
+    extraDescription: 'Two serpents with emerald eyes entwined; symbol of the House of Finarfin',
+    modOrigin: GameMod.MIDDLE_EARTH,
+    recommendedClasses: ALL_CLASSES,
+    defaultSlot: EquipSlot.LEFT_RING,
+    gridWidth: 1,
+    gridHeight: 1,
+  },
+  {
+    name: "Arwen's Evening Star (Evenstar)",
+    itemId: 62,
+    baseType: 'Elven Pendant',
+    quality: ItemQuality.UNIQUE,
+    allAttributesBonus: 18,
+    hitPointsBonus: 60,
+    manaBonus: 60,
+    extraDescription: 'Gift of Undómiel to Aragorn; hope in the darkest hour of Middle Earth',
+    modOrigin: GameMod.MIDDLE_EARTH,
+    recommendedClasses: ALL_CLASSES,
+    defaultSlot: EquipSlot.NECK,
+    gridWidth: 1,
+    gridHeight: 1,
+  },
+  {
+    name: "Orcrist (Biter)",
+    itemId: 5,
+    baseType: 'Elven Broad Sword',
+    quality: ItemQuality.UNIQUE,
+    minDamage: 15,
+    maxDamage: 32,
+    damageBonus: 170,
+    toHitBonus: 50,
+    extraDescription: 'Goblin-cleaver forged in Gondolin; twin blade to Glamdring',
+    modOrigin: GameMod.MIDDLE_EARTH,
+    recommendedClasses: [HeroClass.WARRIOR, HeroClass.ROGUE, HeroClass.BARD],
+    defaultSlot: EquipSlot.LEFT_HAND,
+    gridWidth: 1,
+    gridHeight: 3,
+  },
+  {
+    name: "Morgul Blade",
+    itemId: 0,
+    baseType: 'Poisoned Dagger',
+    quality: ItemQuality.UNIQUE,
+    minDamage: 10,
+    maxDamage: 25,
+    damageBonus: 190,
+    toHitBonus: 60,
+    extraDescription: 'Witch-King blade of shadow; inflicts lingering necrotic poison',
+    modOrigin: GameMod.MIDDLE_EARTH,
+    recommendedClasses: [HeroClass.ROGUE, HeroClass.SORCERER],
+    defaultSlot: EquipSlot.LEFT_HAND,
+    gridWidth: 1,
+    gridHeight: 2,
+  },
+  {
+    name: "Aeglos (Spear of Gil-galad)",
+    itemId: 17,
+    baseType: 'Elven Spear',
+    quality: ItemQuality.UNIQUE,
+    minDamage: 20,
+    maxDamage: 45,
+    damageBonus: 220,
+    toHitBonus: 60,
+    strengthReq: 70,
+    extraDescription: 'The snow-point spear of the last High King of the Noldor',
+    modOrigin: GameMod.MIDDLE_EARTH,
+    recommendedClasses: [HeroClass.WARRIOR, HeroClass.MONK],
+    defaultSlot: EquipSlot.LEFT_HAND,
+    gridWidth: 1,
+    gridHeight: 3,
+  },
 
-  // VKDMOD EXCLUSIVE ITEMS
+  // VKDMOD EXCLUSIVE ITEMS (FULL LIBRARY)
   {
     name: 'VKD Ancient Crusher',
-    itemId: 900,
+    itemId: 29,
     baseType: 'Titan Maul',
     quality: ItemQuality.UNIQUE,
     minDamage: 28,
@@ -1245,7 +1454,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: "Titan's Grip Warhammer",
-    itemId: 901,
+    itemId: 29,
     baseType: 'War Hammer',
     quality: ItemQuality.UNIQUE,
     minDamage: 20,
@@ -1263,7 +1472,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Aegis of the Colossus',
-    itemId: 902,
+    itemId: 59,
     baseType: 'Tower Shield',
     quality: ItemQuality.UNIQUE,
     armorClass: 65,
@@ -1280,7 +1489,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: "Shadowlord's Robe",
-    itemId: 903,
+    itemId: 37,
     baseType: 'Archmage Robe',
     quality: ItemQuality.UNIQUE,
     armorClass: 55,
@@ -1297,7 +1506,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Chaos Plate of the Abyss',
-    itemId: 904,
+    itemId: 48,
     baseType: 'Chaos Plate',
     quality: ItemQuality.UNIQUE,
     armorClass: 210,
@@ -1314,7 +1523,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Bloodweaver Dagger',
-    itemId: 905,
+    itemId: 0,
     baseType: 'Kris Dagger',
     quality: ItemQuality.UNIQUE,
     minDamage: 10,
@@ -1331,7 +1540,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Netherstone Ring',
-    itemId: 906,
+    itemId: 61,
     baseType: 'Void Ring',
     quality: ItemQuality.UNIQUE,
     allAttributesBonus: 25,
@@ -1344,6 +1553,135 @@ const RAW_ITEMS: ItemSeedInput[] = [
     defaultSlot: EquipSlot.LEFT_RING,
     gridWidth: 1,
     gridHeight: 1,
+  },
+  {
+    name: 'VKD Doombringer Blade',
+    itemId: 9,
+    baseType: 'Great Sword',
+    quality: ItemQuality.UNIQUE,
+    minDamage: 35,
+    maxDamage: 75,
+    damageBonus: 270,
+    toHitBonus: 75,
+    allAttributesBonus: 20,
+    isIndestructible: true,
+    extraDescription: 'Legendary VKD endgame rune blade; drains life and cleaves through abyssal lords',
+    modOrigin: GameMod.VKD_MOD,
+    recommendedClasses: [HeroClass.WARRIOR, HeroClass.BARBARIAN],
+    defaultSlot: EquipSlot.LEFT_HAND,
+    gridWidth: 1,
+    gridHeight: 3,
+  },
+  {
+    name: 'VKD Soulrender Scythe',
+    itemId: 31,
+    baseType: 'War Staff',
+    quality: ItemQuality.UNIQUE,
+    minDamage: 25,
+    maxDamage: 55,
+    damageBonus: 200,
+    manaBonus: 150,
+    allAttributesBonus: 25,
+    extraDescription: 'Harvests soul essence; increases maximum mana pool and spell potency',
+    modOrigin: GameMod.VKD_MOD,
+    recommendedClasses: [HeroClass.SORCERER, HeroClass.MONK, HeroClass.BARD],
+    defaultSlot: EquipSlot.LEFT_HAND,
+    gridWidth: 1,
+    gridHeight: 3,
+  },
+  {
+    name: 'VKD Dragonscale Plate Mail',
+    itemId: 48,
+    baseType: 'Chaos Plate',
+    quality: ItemQuality.UNIQUE,
+    armorClass: 250,
+    fireResist: 75,
+    hitPointsBonus: 150,
+    isIndestructible: true,
+    extraDescription: 'Impervious dragon hide carapace offering absolute thermal insulation',
+    modOrigin: GameMod.VKD_MOD,
+    recommendedClasses: [HeroClass.WARRIOR, HeroClass.BARBARIAN],
+    defaultSlot: EquipSlot.TORSO,
+    gridWidth: 2,
+    gridHeight: 3,
+  },
+  {
+    name: 'VKD Crown of Shadows',
+    itemId: 53,
+    baseType: 'Crown',
+    quality: ItemQuality.UNIQUE,
+    armorClass: 50,
+    manaBonus: 150,
+    magicResist: 50,
+    allAttributesBonus: 18,
+    extraDescription: 'Veils wearer in nether twilight; accelerates spell recovery speed',
+    modOrigin: GameMod.VKD_MOD,
+    recommendedClasses: [HeroClass.SORCERER, HeroClass.MONK, HeroClass.ROGUE],
+    defaultSlot: EquipSlot.HEAD,
+    gridWidth: 2,
+    gridHeight: 2,
+  },
+  {
+    name: 'VKD Void Amulet',
+    itemId: 62,
+    baseType: 'Amulet',
+    quality: ItemQuality.UNIQUE,
+    allAttributesBonus: 20,
+    magicResist: 40,
+    manaBonus: 100,
+    extraDescription: 'Pendant forged from collapsed star matter in VKD dimension',
+    modOrigin: GameMod.VKD_MOD,
+    recommendedClasses: ALL_CLASSES,
+    defaultSlot: EquipSlot.NECK,
+    gridWidth: 1,
+    gridHeight: 1,
+  },
+  {
+    name: 'VKD Titan Ring',
+    itemId: 61,
+    baseType: 'Ring',
+    quality: ItemQuality.UNIQUE,
+    allAttributesBonus: 35,
+    hitPointsBonus: 100,
+    isIndestructible: true,
+    extraDescription: 'Imbued with primordial titan strength; massive vitality and stat surge',
+    modOrigin: GameMod.VKD_MOD,
+    recommendedClasses: ALL_CLASSES,
+    defaultSlot: EquipSlot.LEFT_RING,
+    gridWidth: 1,
+    gridHeight: 1,
+  },
+  {
+    name: 'VKD Abyss Greaves',
+    itemId: 45,
+    baseType: 'Plate Boots',
+    quality: ItemQuality.UNIQUE,
+    armorClass: 45,
+    strengthReq: 90,
+    allAttributesBonus: 10,
+    extraDescription: 'Heavy iron greaves anchored to the abyss floor',
+    modOrigin: GameMod.VKD_MOD,
+    recommendedClasses: [HeroClass.WARRIOR, HeroClass.BARBARIAN],
+    defaultSlot: EquipSlot.TORSO,
+    gridWidth: 2,
+    gridHeight: 2,
+  },
+  {
+    name: "VKD Archangel's Wrath Staff",
+    itemId: 31,
+    baseType: 'War Staff',
+    quality: ItemQuality.UNIQUE,
+    minDamage: 20,
+    maxDamage: 40,
+    damageBonus: 150,
+    allAttributesBonus: 30,
+    manaBonus: 200,
+    extraDescription: 'Ultimate VKD caster staff; boosts all spell levels and divine wrath',
+    modOrigin: GameMod.VKD_MOD,
+    recommendedClasses: [HeroClass.SORCERER, HeroClass.MONK],
+    defaultSlot: EquipSlot.LEFT_HAND,
+    gridWidth: 1,
+    gridHeight: 3,
   },
 ];
 

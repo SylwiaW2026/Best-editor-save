@@ -629,6 +629,9 @@ export const CharacterProvider: React.FC<{ children: React.ReactNode }> = ({
       importedRawHeroRef.current,
       character
     );
+    if (!mpqBytes || mpqBytes.length === 0) {
+      throw new Error('Save generation resulted in empty payload (0 bytes).');
+    }
     importedOriginalSaveRef.current = mpqBytes.slice();
     importedRawHeroRef.current = patchedRawHero.slice();
     inspectBytes(mpqBytes);
