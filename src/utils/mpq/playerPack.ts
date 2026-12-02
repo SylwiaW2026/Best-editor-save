@@ -157,6 +157,7 @@ function serializeItemPack(
     return;
   }
 
+  out.fill(0, offset, offset + ITEM_PACK_SIZE);
   const seed = item.iSeed && item.iSeed !== 0 ? item.iSeed : randomISeed();
   view.setUint32(offset, seed >>> 0, true);
 
@@ -527,6 +528,19 @@ export function encodeSaveToMpqBytes(
   const patchedRawHero = patchNativePlayerPack(baseRaw, hero);
   const password = getDevilutionPassword(hero.isMultiplayer, false);
   const encodedHero = codecEncode(patchedRawHero, password);
+  const roundTrip = codecDecode(encodedHero, password);
+  if (!roundTrip || roundTrip.length !== patchedRawHero.length) {
+    throw new Error(
+      'Hero save verification failed: the generated player data could not be decoded correctly.'
+    );
+  }
+  for (let i = 0; i < roundTrip.length; i++) {
+    if (roundTrip[i] !== patchedRawHero[i]) {
+      throw new Error(
+        'Hero save verification failed: encoded player data changed during verification.'
+      );
+    }
+  }
   const mpqBytes = writeHeroToMpq(existingMpqBytes, encodedHero);
 
   return { mpqBytes, patchedRawHero };

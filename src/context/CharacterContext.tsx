@@ -19,6 +19,7 @@ import {
   MpqHeaderInfo,
   SavedVaultHero,
   levelForXp,
+  randomISeed,
   xpForLevel,
 } from '../types/diablo';
 import { DIABLO_SPELLS_CATALOG } from '../data/spells';
@@ -471,13 +472,30 @@ export const CharacterProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const equipItem = useCallback(
     (slot: EquipSlot, item: DiabloItem) => {
-      setCharacter((prev) => ({
-        ...prev,
-        equipment: {
-          ...prev.equipment,
-          [slot]: { ...item, defaultSlot: slot },
-        },
-      }));
+      setCharacter((prev) => {
+        const previous = prev.equipment[slot];
+        const isFromInventory = prev.inventory.some((it) => it.id === item.id);
+        let inventory = isFromInventory
+          ? prev.inventory.filter((it) => it.id !== item.id)
+          : [...prev.inventory];
+
+        if (previous) {
+          const previousAlreadyStored =
+            inventory.some((it) => it.id === previous.id);
+          if (!previousAlreadyStored && inventory.length < 40) {
+            inventory = [...inventory, previous];
+          }
+        }
+
+        return {
+          ...prev,
+          equipment: {
+            ...prev.equipment,
+            [slot]: { ...item, iSeed: item.iSeed || randomISeed(), defaultSlot: slot },
+          },
+          inventory,
+        };
+      });
       showMessage(`Equipped ${item.name} in ${slot.replace('_', ' ')}`);
     },
     [showMessage]
@@ -488,15 +506,16 @@ export const CharacterProvider: React.FC<{ children: React.ReactNode }> = ({
       setCharacter((prev) => {
         const item = prev.equipment[slot];
         if (!item) return prev;
+        if (prev.inventory.length >= 40) {
+          showMessage('Backpack is full (40/40 slots); item was not unequipped');
+          return prev;
+        }
         const nextEquip = { ...prev.equipment };
         delete nextEquip[slot];
-        const nextInv =
-          prev.inventory.length < 40
-            ? [...prev.inventory, item]
-            : prev.inventory;
+        const nextInv = [...prev.inventory, item];
+        showMessage(`Unequipped ${slot.replace('_', ' ')} to backpack`);
         return { ...prev, equipment: nextEquip, inventory: nextInv };
       });
-      showMessage(`Unequipped ${slot.replace('_', ' ')} to backpack`);
     },
     [showMessage]
   );
@@ -504,6 +523,15 @@ export const CharacterProvider: React.FC<{ children: React.ReactNode }> = ({
   const equipRecommendedLoadout = useCallback(() => {
     setCharacter((prev) => {
       const loadout = getFullRecommendedLoadout(prev.heroClass, prev.gameMod);
+      for (const [slot, item] of Object.entries(loadout)) {
+        if (item) {
+          loadout[slot as EquipSlot] = {
+            ...item,
+            iSeed: randomISeed(),
+            defaultSlot: slot as EquipSlot,
+          };
+        }
+      }
       const count = Object.keys(loadout).length;
       showMessage(
         `Equipped recommended loadout for ${HERO_CLASS_CONFIGS[prev.heroClass].displayName} (${count} items)`
@@ -522,6 +550,7 @@ export const CharacterProvider: React.FC<{ children: React.ReactNode }> = ({
         const uniqueCopy: DiabloItem = {
           ...item,
           id: `${item.id}_${Date.now()}_${Math.floor(Math.random() * 9999)}`,
+          iSeed: randomISeed(),
         };
         showMessage(`Added ${item.name} to Backpack`);
         return { ...prev, inventory: [...prev.inventory, uniqueCopy] };
