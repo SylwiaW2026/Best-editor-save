@@ -310,9 +310,19 @@ export const CharacterProvider: React.FC<{ children: React.ReactNode }> = ({
       importedRawHeroRef.current = null;
       setHasImportedNativeSave(false);
       setImportedFilename(null);
-      setCharacter({ ...createStarterHero(heroClass, name), gameMod: mod });
+
+      const clsCfg = HERO_CLASS_CONFIGS[heroClass];
+      const effectiveClass = mod === GameMod.VANILLA_DIABLO && clsCfg.isHellfire
+        ? HeroClass.WARRIOR
+        : heroClass;
+
+      if (effectiveClass !== heroClass) {
+        showMessage(`Class forced to Warrior: Hellfire classes are not available in ${GAME_MOD_CONFIGS[mod].displayName}`);
+      }
+
+      setCharacter({ ...createStarterHero(effectiveClass, name), gameMod: mod });
       showMessage(
-        `Created new ${HERO_CLASS_CONFIGS[heroClass].displayName} for ${GAME_MOD_CONFIGS[mod].displayName}`
+        `Created new ${HERO_CLASS_CONFIGS[effectiveClass].displayName} for ${GAME_MOD_CONFIGS[mod].displayName}`
       );
     },
     [showMessage]
@@ -779,6 +789,10 @@ export function useCharacter(): CharacterContextValue {
   const ctx = useContext(CharacterContext);
   if (!ctx) {
     throw new Error('useCharacter must be used within CharacterProvider');
+  }
+  return ctx;
+}
+ithin CharacterProvider');
   }
   return ctx;
 }
