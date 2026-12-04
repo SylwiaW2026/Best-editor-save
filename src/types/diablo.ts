@@ -87,9 +87,9 @@ export const GAME_MOD_CONFIGS: Record<GameMod, GameModConfig> = {
     shortName: 'VKDMod',
     subtitle: 'DevilutionX Rebalance',
     description:
-      'Enhanced DevilutionX balance mod with high-tier boss drop affixes, level 60 cap, and custom unique armaments.',
+      'Enhanced DevilutionX balance mod with high-tier boss drop affixes, level 50 cap, and custom unique armaments.',
     defaultSaveExtension: 'sv',
-    maxLevel: 60,
+    maxLevel: 50,
     isMod: true,
   },
   [GameMod.MIDDLE_EARTH]: {
