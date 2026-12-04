@@ -86,7 +86,10 @@ export const TopBar: React.FC = () => {
       const headText = new TextDecoder('utf-8', { fatal: false }).decode(
         bytes.subarray(0, 16)
       );
-      if (lower.endsWith('.json') || headText.trimStart().startsWith('{')) {
+      if (
+        lower.endsWith('.json') ||
+        headText.replace(/^\uFEFF/, '').trimStart().startsWith('{')
+      ) {
         const fullText = new TextDecoder('utf-8').decode(bytes);
         importNoctonicJson(fullText);
       } else {

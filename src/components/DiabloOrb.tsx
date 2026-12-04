@@ -6,6 +6,7 @@ interface DiabloOrbProps {
   maxValue: number;
   variant: 'life' | 'mana';
   onClick?: () => void;
+  actionHint?: string;
 }
 
 export const DiabloOrb: React.FC<DiabloOrbProps> = ({
@@ -14,6 +15,7 @@ export const DiabloOrb: React.FC<DiabloOrbProps> = ({
   maxValue,
   variant,
   onClick,
+  actionHint,
 }) => {
   const pct =
     maxValue > 0 ? Math.max(0, Math.min(100, (currentValue / maxValue) * 100)) : 0;

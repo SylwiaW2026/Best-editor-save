@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { X, Info } from 'lucide-react';
 
 interface ToastBannerProps {
@@ -10,11 +10,17 @@ export const ToastBanner: React.FC<ToastBannerProps> = ({
   message,
   onDismiss,
 }) => {
+  const onDismissRef = useRef(onDismiss);
+
+  useEffect(() => {
+    onDismissRef.current = onDismiss;
+  }, [onDismiss]);
+
   useEffect(() => {
     if (!message) return;
-    const timer = setTimeout(onDismiss, 4500);
+    const timer = setTimeout(() => onDismissRef.current(), 4500);
     return () => clearTimeout(timer);
-  }, [message, onDismiss]);
+  }, [message]);
 
   if (!message) return null;
 
