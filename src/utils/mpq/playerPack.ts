@@ -459,7 +459,6 @@ export function patchNativePlayerPack(
   raw[OFFSET_BATTLE_NET] = hero.isMultiplayer ? 1 : 0;
   raw[OFFSET_MANA_SHIELD] = hero.manaShieldActive ? 1 : 0;
   raw[OFFSET_IS_HELLFIRE] = hero.gameMod === GameMod.HELLFIRE ? 1 : 0;
-  raw[OFFSET_SPL_LVL2] = raw[OFFSET_SPL_LVL2]; // keep untouched
   const diffCode =
     hero.difficulty === 'Hell' ? 2 : hero.difficulty === 'Nightmare' ? 1 : 0;
   view.setUint32(OFFSET_DIFFICULTY, diffCode, true);
@@ -535,6 +534,17 @@ export function encodeSaveToMpqBytes(
     );
   }
   for (let i = 0; i < roundTrip.length; i++) {
+    if (roundTrip[i] !== patchedRawHero[i]) {
+      throw new Error(
+        'Hero save verification failed: encoded player data changed during verification.'
+      );
+    }
+  }
+  const mpqBytes = writeHeroToMpq(existingMpqBytes, encodedHero);
+
+  return { mpqBytes, patchedRawHero };
+}
+0; i < roundTrip.length; i++) {
     if (roundTrip[i] !== patchedRawHero[i]) {
       throw new Error(
         'Hero save verification failed: encoded player data changed during verification.'

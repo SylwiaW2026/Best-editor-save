@@ -391,6 +391,13 @@ export const BINARY_SPELL_INDEX_TO_ID: Record<number, string> = {
   33: 'berserk',
   34: 'search',
   35: 'jester',
+  37: 'ring_of_fire',
+  38: 'lightning_wall',
+  39: 'warp',
+  40: 'reflect',
+  41: 'unknown_41',
+  42: 'immolation',
+  43: 'unknown_43',
 };
 
 export const SPELL_ID_TO_BINARY_INDEX: Record<string, number> = Object.fromEntries(
