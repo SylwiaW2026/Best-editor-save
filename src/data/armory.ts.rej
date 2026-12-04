@@ -1,0 +1,29 @@
+--- src/data/armory.ts
++++ src/data/armory.ts
+@@ -107,24 +107,24 @@
+   // WEAPONS: SWORDS
+   {
+     name: 'The Grandfather',
+-    itemId: 1,
++    itemId: 85,
+     baseType: 'Great Sword',
+     quality: ItemQuality.UNIQUE,
+     minDamage: 13,
+     maxDamage: 26,
+     damageBonus: 70,
+     toHitBonus: 20,
+     allAttributesBonus: 5,
+     hitPointsBonus: 20,
+     isIndestructible: true,
+     extraDescription:
+       'Legendary one-handed sword of ancient Khanduras barbarian kings',
+     modOrigin: GameMod.VANILLA_DIABLO,
+     recommendedClasses: [HeroClass.WARRIOR, HeroClass.BARBARIAN],
+     defaultSlot: EquipSlot.LEFT_HAND,
+     gridWidth: 1,
+     gridHeight: 3,
+   },
+   {
+     name: "Arkaine's Valor",
+-    itemId: 2,
++    itemId: 31,

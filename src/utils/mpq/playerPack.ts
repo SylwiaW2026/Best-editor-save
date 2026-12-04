@@ -87,7 +87,7 @@ function parseItemPack(
   const dwBuff = view.getUint32(offset + 15, true);
 
   const catalog = getItemById(idx);
-  if (catalog) {
+  if (catalog && idx <= 170) {
     return {
       ...catalog,
       iSeed,
@@ -104,7 +104,7 @@ function parseItemPack(
 
   return {
     id: `native_item_${idx}_${iSeed.toString(16)}`,
-    itemId: idx,
+    itemId: idx > 170 ? 0 : idx,
     name: `Item #${idx}`,
     baseType: slotHint ? slotHint : 'Gear',
     quality: ItemQuality.NORMAL,
@@ -161,11 +161,10 @@ function serializeItemPack(
   const seed = item.iSeed && item.iSeed !== 0 ? item.iSeed : randomISeed();
   view.setUint32(offset, seed >>> 0, true);
 
-  let createInfo = 0;
+  let itemLevel = 1;
+  let createInfo = (itemLevel & 0x3F);
   if (item.quality === ItemQuality.UNIQUE) {
-    createInfo = 0x2000 | ((item.itemIndex || 1) & 0xfff);
-  } else if (item.quality === ItemQuality.MAGIC) {
-    createInfo = 0x1000;
+    createInfo |= 0x200; // CF_UNIQUE
   }
   view.setUint16(offset + 4, createInfo, true);
   view.setUint16(offset + 6, item.itemId & 0xffff, true);
@@ -179,7 +178,11 @@ function serializeItemPack(
   out[offset + 11] = item.charges & 0xff;
   out[offset + 12] = item.maxCharges & 0xff;
   view.setUint16(offset + 13, item.wValue & 0xffff, true);
-  view.setUint32(offset + 15, item.dwBuff >>> 0, true);
+  let dwBuff = item.dwBuff || 0;
+  if (item.modOrigin === GameMod.HELLFIRE || item.modOrigin === GameMod.MIDDLE_EARTH || item.modOrigin === GameMod.VKD_MOD) {
+      dwBuff |= 0x1; // CF_HELLFIRE
+  }
+  view.setUint32(offset + 15, dwBuff >>> 0, true);
 }
 
 export function parseNativePlayerPack(

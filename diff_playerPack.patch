@@ -1,0 +1,37 @@
+--- a/src/utils/mpq/playerPack.ts
++++ b/src/utils/mpq/playerPack.ts
+@@ -62,3 +62,8 @@
+   const catalog = getItemById(idx);
+-  if (catalog) {
++  if (catalog && idx <= 170) {
+     return {
+       ...catalog,
+       iSeed,
+@@ -102,15 +107,10 @@
+   out.fill(0, offset, offset + ITEM_PACK_SIZE);
+   const seed = item.iSeed && item.iSeed !== 0 ? item.iSeed : randomISeed();
+   view.setUint32(offset, seed >>> 0, true);
+ 
+-  let createInfo = 0;
+-  if (item.quality === ItemQuality.UNIQUE) {
+-    createInfo = 0x2000 | ((item.itemIndex || 1) & 0xfff);
+-  } else if (item.quality === ItemQuality.MAGIC) {
+-    createInfo = 0x1000;
+-  }
++  let itemLevel = 1;
++  let createInfo = (itemLevel & 0x3F);
++  if (item.quality === ItemQuality.UNIQUE) {
++    createInfo |= 0x200;
++  }
+   view.setUint16(offset + 4, createInfo, true);
+   view.setUint16(offset + 6, item.itemId & 0xffff, true);
+   out[offset + 8] = 1; // bId = 1 (Always identified so items never show up as unindentified/red garbage in game)
+@@ -124,5 +124,8 @@
+   view.setUint16(offset + 13, item.wValue & 0xffff, true);
+-  view.setUint32(offset + 15, item.dwBuff >>> 0, true);
++  let dwBuff = item.dwBuff || 0;
++  if (item.modOrigin === GameMod.HELLFIRE || item.modOrigin === GameMod.MIDDLE_EARTH || item.modOrigin === GameMod.VKD_MOD) {
++    dwBuff |= 0x1;
++  }
++  view.setUint32(offset + 15, dwBuff >>> 0, true);
+ }

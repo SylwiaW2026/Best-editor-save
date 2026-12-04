@@ -164,7 +164,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   // WEAPONS: SWORDS
   {
     name: 'The Grandfather',
-    itemId: 1,
+    itemId: 85,
     baseType: 'Great Sword',
     quality: ItemQuality.UNIQUE,
     minDamage: 13,
@@ -184,7 +184,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: "Arkaine's Valor",
-    itemId: 2,
+    itemId: 31,
     baseType: 'Splint Mail',
     quality: ItemQuality.UNIQUE,
     armorClass: 25,
@@ -199,7 +199,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Lightsabre',
-    itemId: 3,
+    itemId: 30,
     baseType: 'Bastard Sword',
     quality: ItemQuality.UNIQUE,
     minDamage: 6,
@@ -215,7 +215,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: "King's Bastard Sword",
-    itemId: 500,
+    itemId: 0,
     baseType: 'Bastard Sword',
     quality: ItemQuality.MAGIC,
     prefix: "King's",
@@ -229,7 +229,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Obsidian Ring of the Zodiac',
-    itemId: 600,
+    itemId: 61,
     baseType: 'Ring',
     quality: ItemQuality.MAGIC,
     prefix: 'Obsidian',
@@ -248,7 +248,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   // WEAPONS: BOWS
   {
     name: 'Windforce',
-    itemId: 31,
+    itemId: 18,
     baseType: 'Long War Bow',
     quality: ItemQuality.UNIQUE,
     minDamage: 1,
@@ -268,7 +268,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Eaglehorn',
-    itemId: 32,
+    itemId: 19,
     baseType: 'Composite Bow',
     quality: ItemQuality.UNIQUE,
     minDamage: 4,
@@ -287,7 +287,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Deadlier Hunter',
-    itemId: 33,
+    itemId: 0,
     baseType: 'Short Bow',
     quality: ItemQuality.UNIQUE,
     minDamage: 3,
@@ -303,7 +303,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Blackoak Bow',
-    itemId: 34,
+    itemId: 0,
     baseType: 'Long Bow',
     quality: ItemQuality.UNIQUE,
     minDamage: 2,
@@ -320,7 +320,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'The Needler',
-    itemId: 35,
+    itemId: 0,
     baseType: 'Short Bow',
     quality: ItemQuality.UNIQUE,
     minDamage: 1,
@@ -338,7 +338,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   // WEAPONS: STAVES
   {
     name: "Arch-Angel's Staff of Apocalypse",
-    itemId: 501,
+    itemId: 0,
     baseType: 'War Staff',
     quality: ItemQuality.MAGIC,
     prefix: "Arch-Angel's",
@@ -358,7 +358,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: "Naj's Puzzler",
-    itemId: 36,
+    itemId: 0,
     baseType: 'Long Staff',
     quality: ItemQuality.UNIQUE,
     charges: 57,
@@ -375,7 +375,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Staff of Shadows',
-    itemId: 37,
+    itemId: 0,
     baseType: 'Quarterstaff',
     quality: ItemQuality.UNIQUE,
     minDamage: 6,
@@ -392,7 +392,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Gleamsong',
-    itemId: 38,
+    itemId: 0,
     baseType: 'Short Staff',
     quality: ItemQuality.UNIQUE,
     charges: 30,
@@ -408,7 +408,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Mindcry',
-    itemId: 39,
+    itemId: 0,
     baseType: 'Long Staff',
     quality: ItemQuality.UNIQUE,
     minDamage: 4,
@@ -425,7 +425,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Thundercall',
-    itemId: 40,
+    itemId: 0,
     baseType: 'Composite Staff',
     quality: ItemQuality.UNIQUE,
     charges: 25,
@@ -443,7 +443,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   // WEAPONS: AXES & MACES
   {
     name: "Messerschmidt's Reaver",
-    itemId: 10,
+    itemId: 45,
     baseType: 'Great Axe',
     quality: ItemQuality.UNIQUE,
     minDamage: 12,
@@ -463,7 +463,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: "The Butcher's Cleaver",
-    itemId: 11,
+    itemId: 0,
     baseType: 'Cleaver',
     quality: ItemQuality.UNIQUE,
     minDamage: 4,
@@ -481,7 +481,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Hellslayer',
-    itemId: 12,
+    itemId: 0,
     baseType: 'Battle Axe',
     quality: ItemQuality.UNIQUE,
     minDamage: 10,
@@ -498,7 +498,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: "Schaefer's Hammer",
-    itemId: 13,
+    itemId: 53,
     baseType: 'War Hammer',
     quality: ItemQuality.UNIQUE,
     minDamage: 9,
@@ -516,7 +516,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'The Dreamflange',
-    itemId: 14,
+    itemId: 53,
     baseType: 'Mace',
     quality: ItemQuality.UNIQUE,
     minDamage: 3,
@@ -534,7 +534,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: "Civerb's Cudgel",
-    itemId: 15,
+    itemId: 48,
     baseType: 'Club',
     quality: ItemQuality.UNIQUE,
     minDamage: 1,
@@ -552,7 +552,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   // BODY ARMOR
   {
     name: 'Godly Plate of the Whale',
-    itemId: 23,
+    itemId: 48,
     baseType: 'Full Plate Mail',
     quality: ItemQuality.MAGIC,
     prefix: 'Godly',
@@ -572,7 +572,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Demonspike Coat',
-    itemId: 16,
+    itemId: 0,
     baseType: 'Full Plate Mail',
     quality: ItemQuality.UNIQUE,
     armorClass: 100,
@@ -588,7 +588,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: "Naj's Light Plate",
-    itemId: 17,
+    itemId: 78,
     baseType: 'Light Plate',
     quality: ItemQuality.UNIQUE,
     armorClass: 45,
@@ -610,7 +610,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'The Rainbow Cloak',
-    itemId: 18,
+    itemId: 0,
     baseType: 'Cloak',
     quality: ItemQuality.UNIQUE,
     armorClass: 12,
@@ -627,7 +627,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Leather of Aut',
-    itemId: 19,
+    itemId: 0,
     baseType: 'Hard Leather Armor',
     quality: ItemQuality.UNIQUE,
     armorClass: 15,
@@ -643,7 +643,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Bovine Plate',
-    itemId: 20,
+    itemId: 0,
     baseType: 'Cow Hide Mail',
     quality: ItemQuality.UNIQUE,
     armorClass: 150,
@@ -659,7 +659,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: "The Gladiator's Bane",
-    itemId: 21,
+    itemId: 0,
     baseType: 'Studded Leather',
     quality: ItemQuality.UNIQUE,
     armorClass: 25,
@@ -676,7 +676,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   // HELMS & HEADGEAR
   {
     name: 'The Thinking Cap',
-    itemId: 41,
+    itemId: 66,
     baseType: 'Skull Cap',
     quality: ItemQuality.UNIQUE,
     armorClass: 2,
@@ -694,7 +694,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Veil of Steel',
-    itemId: 42,
+    itemId: 75,
     baseType: 'Great Helm',
     quality: ItemQuality.UNIQUE,
     armorClass: 18,
@@ -712,7 +712,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Gotterdamerung',
-    itemId: 43,
+    itemId: 0,
     baseType: 'Great Helm',
     quality: ItemQuality.UNIQUE,
     armorClass: 60,
@@ -727,7 +727,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Royal Crest of Alton',
-    itemId: 44,
+    itemId: 0,
     baseType: 'Crown',
     quality: ItemQuality.UNIQUE,
     armorClass: 12,
@@ -750,7 +750,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Harlequin Crest',
-    itemId: 45,
+    itemId: 69,
     baseType: 'Cap',
     quality: ItemQuality.UNIQUE,
     armorClass: 2,
@@ -767,7 +767,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: "Overlord's Helm",
-    itemId: 46,
+    itemId: 0,
     baseType: 'Great Helm',
     quality: ItemQuality.UNIQUE,
     armorClass: 15,
@@ -783,7 +783,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Helm of Spirits',
-    itemId: 47,
+    itemId: 0,
     baseType: 'Helm',
     quality: ItemQuality.UNIQUE,
     armorClass: 8,
@@ -799,7 +799,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   // SHIELDS
   {
     name: 'Stormshield',
-    itemId: 48,
+    itemId: 87,
     baseType: 'Gothic Shield',
     quality: ItemQuality.UNIQUE,
     armorClass: 40,
@@ -818,7 +818,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Holy Defender',
-    itemId: 49,
+    itemId: 0,
     baseType: 'Large Shield',
     quality: ItemQuality.UNIQUE,
     armorClass: 15,
@@ -833,7 +833,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: "The Dragon's Breach",
-    itemId: 50,
+    itemId: 0,
     baseType: 'Kite Shield',
     quality: ItemQuality.UNIQUE,
     armorClass: 18,
@@ -848,7 +848,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Blackoak Shield',
-    itemId: 51,
+    itemId: 0,
     baseType: 'Small Shield',
     quality: ItemQuality.UNIQUE,
     armorClass: 18,
@@ -863,7 +863,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Deflector',
-    itemId: 52,
+    itemId: 0,
     baseType: 'Buckler',
     quality: ItemQuality.UNIQUE,
     armorClass: 10,
@@ -879,7 +879,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   // JEWELRY: RINGS & AMULETS
   {
     name: "Dragon's Ring of the Zodiac",
-    itemId: 601,
+    itemId: 61,
     baseType: 'Ring',
     quality: ItemQuality.MAGIC,
     prefix: "Dragon's",
@@ -901,7 +901,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Obsidian Amulet of the Zodiac',
-    itemId: 602,
+    itemId: 62,
     baseType: 'Amulet',
     quality: ItemQuality.MAGIC,
     prefix: 'Obsidian',
@@ -920,7 +920,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: "Dragon's Amulet of the Zodiac",
-    itemId: 603,
+    itemId: 62,
     baseType: 'Amulet',
     quality: ItemQuality.MAGIC,
     prefix: "Dragon's",
@@ -936,7 +936,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Optic Amulet',
-    itemId: 53,
+    itemId: 0,
     baseType: 'Amulet',
     quality: ItemQuality.UNIQUE,
     allAttributesBonus: 5,
@@ -951,7 +951,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Ring of Engagement',
-    itemId: 54,
+    itemId: 0,
     baseType: 'Ring',
     quality: ItemQuality.UNIQUE,
     armorClass: 5,
@@ -965,7 +965,7 @@ const RAW_ITEMS: ItemSeedInput[] = [
   },
   {
     name: 'Ring of Regha',
-    itemId: 55,
+    itemId: 0,
     baseType: 'Ring',
     quality: ItemQuality.UNIQUE,
     magicResist: 25,
