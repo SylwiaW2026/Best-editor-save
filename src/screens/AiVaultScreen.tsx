@@ -29,7 +29,6 @@ export const AiVaultScreen: React.FC = () => {
   // Cloud Vault state
   const [cloudSaves, setCloudSaves] = useState<CloudSaveItem[]>([]);
   const [vaultLoading, setVaultLoading] = useState(false);
-  const [saveLabel, setSaveLabel] = useState('');
 
   // AI Chat state
   const [messages, setMessages] = useState<ChatMsg[]>([
