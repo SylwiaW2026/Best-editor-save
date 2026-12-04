@@ -62,6 +62,10 @@ export const SpellsScreen: React.FC = () => {
     <div className="space-y-6">
       {/* Header & Controls */}
       <section className="rounded-xl bg-[#161210] border border-[#17427C] p-5 space-y-4">
+        <p className="text-xs text-yellow-500 mb-2">
+          Uwaga: Poziomy czarów Hellfire (Ring of Fire, Warp itp.) nie są obecnie
+          zapisywane w plikach MPQ (wymaga poprawki silnika).
+        </p>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <BookOpen className="w-5 h-5 text-[#5AA1FF]" />

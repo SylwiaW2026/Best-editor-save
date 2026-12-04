@@ -105,7 +105,17 @@ export const HeroScreen: React.FC = () => {
           0,
           Math.min(100, ((character.experience - currentBaseXp) / xpDiff) * 100)
         )
-      : 100;
+      : character.experience >= xpForLevel(maxLvl)
+        ? 100
+        : Math.max(
+            0,
+            Math.min(
+              100,
+              ((character.experience - xpForLevel(maxLvl - 1)) /
+                (xpForLevel(maxLvl) - xpForLevel(maxLvl - 1))) *
+                100
+            )
+          );
 
   return (
     <div className="space-y-6">

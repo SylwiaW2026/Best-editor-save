@@ -37,7 +37,7 @@ export const DiabloOrb: React.FC<DiabloOrbProps> = ({
       <button
         type="button"
         onClick={onClick}
-        title="Click to Full Heal & Restore Mana"
+        title={actionHint || 'Click to Full Heal & Restore Mana'}
         className={`relative w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden bg-[#0F0B09] border-2 ${ringColor} transition-transform duration-150 hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#E5B044]`}
         style={{
           boxShadow: `0 0 24px ${glowColor}, inset 0 2px 8px rgba(0,0,0,0.85)`,

@@ -115,7 +115,7 @@ export const StatsScreen: React.FC = () => {
     Math.floor(character.dexterity / 2) +
     equipItems.reduce((acc, it) => acc + it.toHitBonus, 0);
   const blockChance = character.equipment[EquipSlot.RIGHT_HAND]
-    ? Math.min(75, 10 + Math.floor(character.dexterity / 4))
+    ? Math.min(90, 10 + Math.floor(character.dexterity / 4) + 10)
     : 0;
 
   return (

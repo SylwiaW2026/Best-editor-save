@@ -12,7 +12,6 @@
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
-    "@openrouter/sdk": "^1.5.137",
     "@types/express": "^5.0.6",
     "express": "^5.3.0",
     "firebase": "^13.4.0",
@@ -29,8 +28,5 @@
     "tailwindcss": "^4.1.7",
     "typescript": "^5.8.3",
     "vite": "^6.3.5"
-  },
-  "allowScripts": {
-    "@openrouter/sdk@1.5.137": true
   }
 }

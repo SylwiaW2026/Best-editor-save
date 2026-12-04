@@ -792,7 +792,3 @@ export function useCharacter(): CharacterContextValue {
   }
   return ctx;
 }
-ithin CharacterProvider');
-  }
-  return ctx;
-}
