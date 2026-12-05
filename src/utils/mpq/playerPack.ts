@@ -65,7 +65,6 @@ const OFFSET_SPD_LIST = 0x422; // 1058 (8 * 19 = 152 bytes)
 const OFFSET_BATTLE_NET = 0x4bd; // 1213
 const OFFSET_MANA_SHIELD = 0x4be; // 1214
 const OFFSET_IS_HELLFIRE = 0x4c0; // 1216
-const OFFSET_SPL_LVL2 = 0x4c4; // 1220 (10 bytes)
 const OFFSET_DIFFICULTY = 0x4d6; // 1238
 
 function parseItemPack(
@@ -537,17 +536,6 @@ export function encodeSaveToMpqBytes(
     );
   }
   for (let i = 0; i < roundTrip.length; i++) {
-    if (roundTrip[i] !== patchedRawHero[i]) {
-      throw new Error(
-        'Hero save verification failed: encoded player data changed during verification.'
-      );
-    }
-  }
-  const mpqBytes = writeHeroToMpq(existingMpqBytes, encodedHero);
-
-  return { mpqBytes, patchedRawHero };
-}
-0; i < roundTrip.length; i++) {
     if (roundTrip[i] !== patchedRawHero[i]) {
       throw new Error(
         'Hero save verification failed: encoded player data changed during verification.'
