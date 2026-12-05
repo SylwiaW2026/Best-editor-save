@@ -43,13 +43,3 @@ jobs:
         with:
           name: app-debug
           path: android/app/build/outputs/apk/debug/*.apk
-          
-      - name: Create Release
-        uses: softprops/action-gh-release@72f2d1a0cc9b5a6f084bf105e284aed9c0efcfcb # v2.2.1
-        if: github.ref == 'refs/heads/main'
-        with:
-          tag_name: v${{ github.run_number }}
-          name: Release ${{ github.run_number }}
-          draft: false
-          prerelease: false
-          files: android/app/build/outputs/apk/debug/app-debug.apk
