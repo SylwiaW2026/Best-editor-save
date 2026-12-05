@@ -18,3 +18,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+      - name: Build Android
+        run: |
+          cd android
+          ./gradlew assembleDebug
+
