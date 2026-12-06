@@ -21,10 +21,10 @@ jobs:
           java-version: '17'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6 # Zamiast ./gradlew
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Build with Gradle
-        run: gradle assembleDebug
+        run: gradle assembleDebug -x validateSigningDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
