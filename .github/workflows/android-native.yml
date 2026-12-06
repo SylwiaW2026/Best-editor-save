@@ -13,19 +13,19 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           submodules: recursive
-          
+
       - name: Setup Java
         uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
         with:
           distribution: 'temurin'
           java-version: '17'
-          
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-        
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6 # Zamiast ./gradlew
+
       - name: Build with Gradle
-        run: ./gradlew assembleDebug
-        
+        run: gradle assembleDebug
+
       - name: Upload APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
