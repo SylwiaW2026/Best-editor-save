@@ -168,22 +168,53 @@ void JsonToPlayerPack(const json &j, PlayerPack &p)
     j.at("pMaxManaBase").get_to(p.pMaxManaBase);
 
     auto spl = j.at("pSplLvl").get<std::vector<int>>();
-    for (size_t i = 0; i < spl.size() && i < std::size(p.pSplLvl); ++i)
+    p.pMemSpells = 0;
+    for (size_t i = 0; i < spl.size() && i < std::size(p.pSplLvl); ++i) {
         p.pSplLvl[i] = static_cast<uint8_t>(spl[i]);
-    j.at("pMemSpells").get_to(p.pMemSpells);
+        if (p.pSplLvl[i] > 0) p.pMemSpells |= (1ULL << i);
+    }
+    auto spl2 = j.at("pSplLvl2").get<std::vector<int>>();
+    for (size_t i = 0; i < spl2.size() && i < std::size(p.pSplLvl2); ++i) {
+        p.pSplLvl2[i] = static_cast<uint8_t>(spl2[i]);
+        if (p.pSplLvl2[i] > 0) p.pMemSpells |= (1ULL << (37 + i));
+    }
 
     auto invBody = j.at("InvBody");
     for (size_t i = 0; i < NUM_INVLOC && i < invBody.size(); ++i)
         JsonToItemPack(invBody.at(i), p.InvBody[i]);
 
-    auto invList = j.at("InvList");
-    for (size_t i = 0; i < InventoryGridCells && i < invList.size(); ++i)
-        JsonToItemPack(invList.at(i), p.InvList[i]);
+    auto invListJson = j.at("InvList");
+    std::memset(p.InvGrid, 0, sizeof(p.InvGrid));
+    p._pNumInv = 0;
+    bool grid[4][10] = {false};
 
-    auto invGrid = j.at("InvGrid").get<std::vector<int>>();
-    for (size_t i = 0; i < invGrid.size() && i < std::size(p.InvGrid); ++i)
-        p.InvGrid[i] = static_cast<int8_t>(invGrid[i]);
-    j.at("_pNumInv").get_to(p._pNumInv);
+    for (int i = 0; i < InventoryGridCells; ++i) {
+        if (i < invListJson.size()) BuildItemPack(invListJson.at(i), p.InvList[i]);
+        else { p.InvList[i] = ItemPack{}; p.InvList[i].idx = 0xFFFF; }
+        
+        if (p.InvList[i].idx == 0xFFFF) continue;
+        p._pNumInv++;
+
+        int w = invListJson.at(i).value("gridWidth", 1);
+        int h = invListJson.at(i).value("gridHeight", 1);
+        
+        for (int r = 0; r <= 4 - h; ++r) {
+            for (int c = 0; c <= 10 - w; ++c) {
+                bool canPlace = true;
+                for (int dr = 0; dr < h; ++dr) for (int dc = 0; dc < w; ++dc) if (grid[r + dr][c + dc]) canPlace = false;
+                if (!canPlace) continue;
+                for (int dr = 0; dr < h; ++dr) {
+                    for (int dc = 0; dc < w; ++dc) {
+                        grid[r + dr][c + dc] = true;
+                        int cellIndex = (r + dr) * 10 + (c + dc);
+                        p.InvGrid[cellIndex] = (dr == 0 && dc == 0) ? (i + 1) : -(i + 1);
+                    }
+                }
+                goto next_item;
+            }
+        }
+        next_item:;
+    }
 
     auto spdList = j.at("SpdList");
     for (size_t i = 0; i < MaxBeltItems && i < spdList.size(); ++i)
@@ -202,9 +233,6 @@ void JsonToPlayerPack(const json &j, PlayerPack &p)
     auto reserved2 = j.at("reserved2").get<std::vector<int>>();
     for (size_t i = 0; i < reserved2.size() && i < std::size(p.reserved2); ++i)
         p.reserved2[i] = static_cast<uint8_t>(reserved2[i]);
-    auto spl2 = j.at("pSplLvl2").get<std::vector<int>>();
-    for (size_t i = 0; i < spl2.size() && i < std::size(p.pSplLvl2); ++i)
-        p.pSplLvl2[i] = static_cast<uint8_t>(spl2[i]);
     j.at("wReserved8").get_to(p.wReserved8);
     j.at("pDiabloKillLevel").get_to(p.pDiabloKillLevel);
     j.at("pDifficulty").get_to(p.pDifficulty);
