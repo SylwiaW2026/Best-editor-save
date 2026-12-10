@@ -55,6 +55,7 @@ fun HomeScreen(
                     Spacer(Modifier.height(12.dp))
                     StatEditRow("Siła", hero.strength) { viewModel.setStatValue("strength", it) }
                     StatEditRow("Zręczność", hero.dexterity) { viewModel.setStatValue("dexterity", it) }
+                    StatEditRow("Magia", hero.magic) { viewModel.setStatValue("magic", it) }
                     StatEditRow("Witalność", hero.vitality) { viewModel.setStatValue("vitality", it) }
                 }
             }

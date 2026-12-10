@@ -8,7 +8,7 @@ object ItemArmory {
         // ==========================================
         DiabloItem(
             name = "The Grandfather",
-            itemId = 1, // UITEM_GRANDFATHER
+            itemId = 85, // UITEM_GRANDFATHER
             baseType = "Great Sword",
             quality = ItemQuality.UNIQUE,
             minDamage = 13,
@@ -29,7 +29,7 @@ object ItemArmory {
         // ... Additions from official DevilutionX IDs ...
         DiabloItem(
             name = "Arkaine's Valor",
-            itemId = 2, // UITEM_VALOR
+            itemId = 31, // UITEM_VALOR
             baseType = "Splint Mail",
             quality = ItemQuality.UNIQUE,
             armorClass = 25,
@@ -44,7 +44,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Lightsabre",
-            itemId = 3, // UITEM_LIGHTSABRE
+            itemId = 30, // UITEM_LIGHTSABRE
             baseType = "Bastard Sword",
             quality = ItemQuality.UNIQUE,
             minDamage = 6,
@@ -61,7 +61,7 @@ object ItemArmory {
         // Example of a magic item base (Magic prefix/suffix need to be dynamically handled, but adding base here)
         DiabloItem(
             name = "King's Bastard Sword",
-            itemId = 500, // Generic Magic Bastard Sword ID
+            itemId = 15, // Generic Magic Bastard Sword ID
             baseType = "Bastard Sword",
             quality = ItemQuality.MAGIC,
             prefix = "King's",
@@ -75,7 +75,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Obsidian Ring of the Zodiac",
-            itemId = 600, // Generic Magic Ring ID
+            itemId = 61, // Generic Magic Ring ID
             baseType = "Ring",
             quality = ItemQuality.MAGIC,
             prefix = "Obsidian",
@@ -372,7 +372,7 @@ object ItemArmory {
         ),
         DiabloItem(
             name = "Civerb's Cudgel",
-            itemId = 15,
+            itemId = 4,
             baseType = "Club",
             quality = ItemQuality.UNIQUE,
             minDamage = 1,

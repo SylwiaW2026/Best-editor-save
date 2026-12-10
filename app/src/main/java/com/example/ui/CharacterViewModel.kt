@@ -352,7 +352,8 @@ class CharacterViewModel : ViewModel() {
     fun addItemToInventory(item: DiabloItem) {
         _character.update { current ->
             if (current.inventory.size < 40) {
-                current.copy(inventory = current.inventory + item)
+                val newItem = item.copy(iSeed = kotlin.random.Random.nextInt(1, Int.MAX_VALUE))
+                current.copy(inventory = current.inventory + newItem)
             } else {
                 current
             }
