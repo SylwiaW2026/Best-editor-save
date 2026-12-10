@@ -45,6 +45,30 @@ void JsonToItemPack(const json &j, ItemPack &item)
     j.at("dwBuff").get_to(item.dwBuff);
 }
 
+void BuildItemPack(const json &itemMeta, ItemPack &item) {
+    int itemId = itemMeta.value("itemId", 0);
+    if (itemId > 85) {
+        item = ItemPack{};
+        item.idx = 0xFFFF; // Pusty slot
+        return;
+    }
+
+    std::string quality = itemMeta.value("quality", "NORMAL");
+    int itemLevel = itemMeta.value("itemLevel", 0);
+    
+    int magical = (quality == "MAGIC") ? 1 : (quality == "UNIQUE") ? 2 : 0;
+    
+    // bId = (magical << 1) | 1 (zawsze zidentyfikowany)
+    item.bId = (static_cast<uint8_t>(magical) << 1) | 1;
+    
+    // createInfo = (itemLevel & 0x3F) | (quality == "UNIQUE" ? 0x200 : 0)
+    item.iCreateInfo = (static_cast<uint16_t>(itemLevel) & 0x3F) | (quality == "UNIQUE" ? 0x200 : 0);
+    
+    item.idx = static_cast<uint16_t>(itemId);
+    item.bDur = static_cast<uint8_t>(itemMeta.value("bDur", 0));
+    item.bMDur = static_cast<uint8_t>(itemMeta.value("bMDur", 0));
+}
+
 } // namespace
 
 json PlayerPackToJson(const PlayerPack &p)

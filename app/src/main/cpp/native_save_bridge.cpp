@@ -221,7 +221,7 @@ Java_com_example_data_parser_NativeSaveBridge_patchField(
                 else if (name == "baseVitality") Patch<uint8_t>(bytes.get(), offsetof(PlayerPack, pBaseVit), longValue, name.c_str());
                 else if (name == "statPoints") Patch<uint8_t>(bytes.get(), offsetof(PlayerPack, pStatPts), longValue, name.c_str());
                 else if (name == "experience") Patch<uint32_t>(bytes.get(), offsetof(PlayerPack, pExperience), longValue, name.c_str());
-                else if (name == "gold") Patch<int32_t>(bytes.get(), offsetof(PlayerPack, pGold), longValue, name.c_str());
+                else if (name == "gold") Patch<int32_t>(bytes.get(), offsetof(PlayerPack, pGold), static_cast<int64_t>(longValue), name.c_str());
                 else if (name == "hpBase") Patch<int32_t>(bytes.get(), offsetof(PlayerPack, pHPBase), longValue, name.c_str());
                 else if (name == "maxHpBase") Patch<int32_t>(bytes.get(), offsetof(PlayerPack, pMaxHPBase), longValue, name.c_str());
                 else if (name == "manaBase") Patch<int32_t>(bytes.get(), offsetof(PlayerPack, pManaBase), longValue, name.c_str());

@@ -398,6 +398,14 @@ class CharacterViewModel : ViewModel() {
         return NoctonicJsonParser.toJson(_character.value)
     }
 
+    // Helper to format item for C++ consumption
+    private fun itemToMap(item: DiabloItem): Map<String, Any> = mapOf(
+        "itemId" to item.itemId,
+        "quality" to item.quality.name,
+        "itemLevel" to 50, // Default for now
+        "bDur" to item.durability,
+        "bMDur" to item.maxDurability
+    )
     
     fun importSaveBytes(bytes: ByteArray, filename: String): Boolean {
         Log.d("D1SaveBridge", "Importing save: $filename, size: ${bytes.size}")
