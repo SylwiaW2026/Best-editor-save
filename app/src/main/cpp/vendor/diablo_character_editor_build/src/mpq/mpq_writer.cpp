@@ -50,8 +50,9 @@ constexpr uint32_t HashEntrySize = BlockEntriesCount * sizeof(MpqHashEntry);
 
 // We store the block and the hash entry tables immediately after the header.
 // This is unlike most other MPQ archives, that store these at the end of the file.
-constexpr long MpqBlockEntryOffset = sizeof(MpqFileHeader);
+constexpr long MpqBlockEntryOffset = MpqFileHeader::DiabloSize;
 constexpr long MpqHashEntryOffset = MpqBlockEntryOffset + BlockEntrySize;
+constexpr long MpqTableEndOffset = MpqHashEntryOffset + HashEntrySize;
 
 // Special return value for `GetHashIndex` and `GetHandle`.
 constexpr uint32_t HashEntryNotFound = -1;
@@ -217,16 +218,16 @@ bool MpqWriter::IsValidMpqHeader(MpqFileHeader *hdr) const
 	    && hdr->blockSizeFactor == BlockSizeFactor
 	    && hdr->fileSize == size_
 	    && hdr->hashEntriesOffset == MpqHashEntryOffset
-	    && hdr->blockEntriesOffset == sizeof(MpqFileHeader)
+	    && hdr->blockEntriesOffset == MpqBlockEntryOffset
 	    && hdr->hashEntriesCount == HashEntriesCount
 	    && hdr->blockEntriesCount == BlockEntriesCount;
 }
 
 bool MpqWriter::ReadMPQHeader(MpqFileHeader *hdr)
 {
-	const bool hasHdr = size_ >= sizeof(*hdr);
+	const bool hasHdr = size_ >= MpqFileHeader::DiabloSize;
 	if (hasHdr) {
-		if (!stream_.Read(reinterpret_cast<char *>(hdr), sizeof(*hdr)))
+		if (!stream_.Read(reinterpret_cast<char *>(hdr), MpqFileHeader::DiabloSize))
 			return false;
 		ByteSwapHdr(hdr);
 	}
@@ -341,7 +342,13 @@ uint32_t MpqWriter::GetHashIndex(MpqFileHash fileHash) const // NOLINT(bugprone-
 
 bool MpqWriter::WriteHeaderAndTables()
 {
-	return WriteHeader() && WriteBlockTable() && WriteHashTable();
+	if (!WriteHeader())
+		return false;
+	if (!stream_.Seekp(MpqBlockEntryOffset, SEEK_SET))
+		return false;
+	if (!WriteBlockTable())
+		return false;
+	return WriteHashTable();
 }
 
 MpqBlockEntry *MpqWriter::AddFile(std::string_view filename, MpqBlockEntry *block, uint32_t blockIndex)
@@ -466,7 +473,7 @@ bool MpqWriter::WriteHeader()
 	fhdr.blockEntriesCount = BlockEntriesCount;
 	ByteSwapHdr(&fhdr);
 
-	return stream_.Write(reinterpret_cast<const char *>(&fhdr), sizeof(fhdr));
+	return stream_.Write(reinterpret_cast<const char *>(&fhdr), MpqFileHeader::DiabloSize);
 }
 
 bool MpqWriter::WriteBlockTable()
