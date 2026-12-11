@@ -526,11 +526,12 @@ class CharacterViewModel : ViewModel() {
             throw IllegalArgumentException("Hero payload too small: ${raw.size} bytes; expected at least 1266.")
         }
 
-        // pName starts at 0x10 (32 bytes)
+        // pName starts at 0x10 (16)
         val nameBytes = ByteArray(32)
         buffer.position(0x10)
         buffer.get(nameBytes)
-        val parsedName = String(nameBytes).substringBefore('\u0000').trim()
+        val rawName = String(nameBytes).substringBefore('\u0000').trim()
+        val parsedName = if (rawName.any { it.code < 32 || it.code > 126 }) "Hero" else rawName
 
         // pClass = 48 (1 byte)
         val classIndex = buffer.get(48).toInt() and 0xFF

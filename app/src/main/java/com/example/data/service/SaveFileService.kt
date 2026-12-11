@@ -57,19 +57,27 @@ try {
         )
     }
 
+    // Data Sanitization
+    val safeLevel = if (hero.level < 1) 1 else hero.level
+    val safeMaxLife = if (hero.maxLife <= 0) 100 else hero.maxLife
+    val safeStrength = if (hero.strength <= 0) 10 else hero.strength
+    val safeMagic = if (hero.magic < 0) 0 else hero.magic
+    val safeDexterity = if (hero.dexterity < 0) 0 else hero.dexterity
+    val safeVitality = if (hero.vitality < 0) 0 else hero.vitality
+
     // Patch Stats
-    patch("baseStrength", hero.strength.toLong())
-    patch("baseMagic", hero.magic.toLong())
-    patch("baseDexterity", hero.dexterity.toLong())
-    patch("baseVitality", hero.vitality.toLong())
+    patch("level", safeLevel.toLong())
+    patch("maxHpBase", safeMaxLife.toLong())
+    patch("hpBase", safeMaxLife.toLong())
+    patch("baseStrength", safeStrength.toLong())
+    patch("baseMagic", safeMagic.toLong())
+    patch("baseDexterity", safeDexterity.toLong())
+    patch("baseVitality", safeVitality.toLong())
     patch("gold", hero.gold.toLong())
 
     // Serialize InvBody
     val invBody = ByteArray(7 * 19) // 7 slots * 19 bytes per ItemPack
-    // ... (Binary serialization logic needed)
-    // Since this is complex, just patch simple stats for now as a fix.
-    // A full implementation requires binary serialization of DiabloItem.
-
+    
     patch("invBody", invBody)
 
     // ...

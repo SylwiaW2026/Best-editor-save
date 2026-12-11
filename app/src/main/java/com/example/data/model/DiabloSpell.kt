@@ -60,7 +60,6 @@ object DiabloSpellsCatalog {
         DiabloSpell("warp", 43, "Warp", SpellSchool.HELLFIRE, 1, 15, "25", "Warps through the ethereal labyrinth to a random nearby room."),
         DiabloSpell("reflect", 44, "Reflect", SpellSchool.HELLFIRE, 1, 15, "45", "Rebounds incoming ranged enemy missiles back toward attackers."),
         DiabloSpell("berserk", 45, "Berserk", SpellSchool.HELLFIRE, 1, 15, "50", "Drives lesser monsters into blind homicidal fury against each other."),
-        DiabloSpell("search", 47, "Search", SpellSchool.HELLFIRE, 1, 15, "5", "Illuminates hidden treasures and items dropped on dungeon floors."),
-        DiabloSpell("jester", 52, "Jester", SpellSchool.HELLFIRE, 1, 15, "30", "Casts a chaotic random spell effect with unpredictable consequences.")
+        DiabloSpell("search", 47, "Search", SpellSchool.HELLFIRE, 1, 15, "5", "Illuminates hidden treasures and items dropped on dungeon floors.")
     )
 }
