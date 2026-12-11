@@ -46,21 +46,22 @@ void JsonToItemPack(const json &j, ItemPack &item)
 }
 
 void BuildItemPack(const json &itemMeta, ItemPack &item) {
-    int itemId = itemMeta.value("baseItemId", itemMeta.value("itemId", 0)); // Użyj baseItemId
+    int baseId = itemMeta.value("baseItemId", itemMeta.value("itemId", 0));
+    int uniqueId = itemMeta.value("uniqueId", 0);
     
     std::string quality = itemMeta.value("quality", "NORMAL");
     
     if (quality == "UNIQUE") {
-        item.bId = 5; // Zidentyfikowany unikat: (2 << 1) | 1
-        item.iCreateInfo = 0x200 | (itemMeta.value("itemLevel", 50) & 0x3F);
-        item.idx = static_cast<uint16_t>(itemId);
-        item.iSeed = static_cast<uint32_t>(itemMeta.value("iSeed", 1)); // Zachowaj seed
+        item.idx = static_cast<uint16_t>(itemMeta.value("baseItemId", 0));
+        item.bId = 5;
+        item.iCreateInfo = 0x200 | (50 & 0x3F);
+        item.iSeed = static_cast<uint32_t>(itemMeta.value("iSeed", 1));
     } else {
         int itemLevel = itemMeta.value("itemLevel", 0);
         int magical = (quality == "MAGIC") ? 1 : 0;
         item.bId = (static_cast<uint8_t>(magical) << 1) | 1;
         item.iCreateInfo = (static_cast<uint16_t>(itemLevel) & 0x3F);
-        item.idx = static_cast<uint16_t>(itemId);
+        item.idx = static_cast<uint16_t>(baseId);
     }
     
     item.bDur = static_cast<uint8_t>(itemMeta.value("bDur", 0));

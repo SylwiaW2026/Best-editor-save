@@ -325,14 +325,52 @@ class CharacterViewModel : ViewModel() {
 
     // Equipment & Inventory
     fun equipItem(slot: EquipSlot, item: DiabloItem) {
-        if (slot == EquipSlot.LEFT_HAND && (item.baseType.contains("Shield", true) || item.baseType.contains("Buckler", true))) {
+        val isShield = item.baseType.contains("Shield", ignoreCase = true) || item.baseType.contains("Buckler", ignoreCase = true)
+        
+        if (slot == EquipSlot.LEFT_HAND && isShield) {
             showMessage("Tarcze można zakładać tylko do slotu Off-Hand (Prawa ręka)!")
             return
         }
+        if (slot == EquipSlot.RIGHT_HAND && item.isTwoHanded) {
+            showMessage("Bronie dwuręczne można zakładać tylko do slotu Main Hand (Lewa ręka)!")
+            return
+        }
+        if (slot == EquipSlot.RIGHT_HAND && isShield) {
+            val mainHandItem = _character.value.equipment[EquipSlot.LEFT_HAND]
+            if (mainHandItem?.isTwoHanded == true) {
+                showMessage("Zdejmij broń dwuręczną przed założeniem tarczy!")
+                return
+            }
+        }
+
         _character.update { current ->
             val newEquipment = current.equipment.toMutableMap()
+            val newInventory = current.inventory.toMutableList()
+            val isEquippingFromInventory = newInventory.any { it.id == item.id }
+
+            var itemsToReturn = 0
+            if (newEquipment[slot] != null) itemsToReturn++
+            if (slot == EquipSlot.LEFT_HAND && item.isTwoHanded && newEquipment[EquipSlot.RIGHT_HAND] != null) itemsToReturn++
+            
+            val availableSpace = 40 - newInventory.size + (if (isEquippingFromInventory) 1 else 0)
+            
+            if (itemsToReturn > availableSpace) {
+                showMessage("Brak miejsca w plecaku na zdjęte przedmioty!")
+                return@update current
+            }
+
+            newEquipment[slot]?.let { previousItem -> newInventory.add(previousItem) }
+
+            if (slot == EquipSlot.LEFT_HAND && item.isTwoHanded) {
+                newEquipment.remove(EquipSlot.RIGHT_HAND)?.let { offHandItem -> newInventory.add(offHandItem) }
+            }
+
+            if (isEquippingFromInventory) {
+                newInventory.removeAll { it.id == item.id }
+            }
+
             newEquipment[slot] = item
-            current.copy(equipment = newEquipment)
+            current.copy(equipment = newEquipment, inventory = newInventory)
         }
         showMessage("Equipped ${item.fullTitle} in ${slot.displayName}")
     }
