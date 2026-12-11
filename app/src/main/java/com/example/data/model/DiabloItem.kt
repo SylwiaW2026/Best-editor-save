@@ -57,7 +57,8 @@ data class DiabloItem(
     val iSeed: Int = Random.nextInt(1, Int.MAX_VALUE),
     val itemIndex: Int = 0,
     val baseItemId: Int = 0,
-    val uniqueId: Int = 0
+    val uniqueId: Int = 0,
+    val isTwoHanded: Boolean = false
 ) {
     val fullTitle: String
         get() = when (quality) {

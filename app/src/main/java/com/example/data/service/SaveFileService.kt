@@ -4,9 +4,7 @@ import com.example.data.model.HeroCharacter
 import com.example.data.parser.MpqHeaderInfo
 import com.example.data.parser.MpqTool
 import com.example.data.parser.NativeSaveBridge
-import com.example.data.parser.SaveConstants
 import java.io.File
-import java.util.UUID
 
 /**
  * Service for handling DevilutionX save file I/O operations.
@@ -39,29 +37,50 @@ class SaveFileService {
         hero: HeroCharacter,
         backupDirectory: File,
     ): ByteArray {
-        // ...
-        
-        // Serialize InvBody
-        val invBody = mutableListOf<Map<String, Any>>()
-        val slots = arrayOf(
-            com.example.data.model.EquipSlot.HEAD, com.example.data.model.EquipSlot.LEFT_RING, com.example.data.model.EquipSlot.RIGHT_RING, 
-            com.example.data.model.EquipSlot.NECK, com.example.data.model.EquipSlot.LEFT_HAND, com.example.data.model.EquipSlot.RIGHT_HAND, 
-            com.example.data.model.EquipSlot.TORSO
-        )
-        for (slot in slots) {
-            invBody.add(serializeItem(hero.equipment[slot]))
-        }
-        patch("invBody", invBody)
+        val stagedArchive = File.createTempFile("native_save", ".mpq")
+        stagedArchive.writeBytes(originalBytes)
+        val rawHero = NativeSaveBridge.parseHero(originalBytes)
 
-        // Serialize InvList
-        val invList = mutableListOf<Map<String, Any>>()
-        for (i in 0 until 40) {
-            invList.add(serializeItem(hero.inventory.getOrNull(i)))
-        }
-        patch("invList", invList)
-        
-        // ...
-    }
+        try {
+            // Local patch function to apply changes to the staged archive
+            fun patch(field: String, value: Any) {
+                NativeSaveBridge.patchField(
+                    stagedArchive.absolutePath,
+                    field,
+                    value
+                )
+            }
+
+            // Patch Stats
+            patch("strength", hero.strength)
+            patch("magic", hero.magic)
+            patch("dexterity", hero.dexterity)
+            patch("vitality", hero.vitality)
+            patch("gold", hero.gold)
+            
+            // Serialize InvBody
+            val invBody = mutableListOf<Map<String, Any>>()
+            val slots = arrayOf(
+                com.example.data.model.EquipSlot.HEAD,
+                com.example.data.model.EquipSlot.LEFT_RING,
+                com.example.data.model.EquipSlot.RIGHT_RING,
+                com.example.data.model.EquipSlot.NECK,
+                com.example.data.model.EquipSlot.LEFT_HAND,
+                com.example.data.model.EquipSlot.RIGHT_HAND,
+                com.example.data.model.EquipSlot.TORSO
+            )
+            for (slot in slots) {
+                invBody.add(serializeItem(hero.equipment[slot]))
+            }
+            patch("invBody", invBody)
+
+            // Serialize InvList
+            val invList = mutableListOf<Map<String, Any>>()
+            for (i in 0 until 40) {
+                invList.add(serializeItem(hero.inventory.getOrNull(i)))
+            }
+            patch("invList", invList)
+
             NativeSaveBridge.writeHero(
                 stagedArchive.absolutePath,
                 rawHero,
