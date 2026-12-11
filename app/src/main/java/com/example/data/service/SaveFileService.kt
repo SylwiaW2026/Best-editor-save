@@ -39,23 +39,31 @@ class SaveFileService {
     ): ByteArray {
         val stagedArchive = File.createTempFile("native_save", ".mpq")
         stagedArchive.writeBytes(originalBytes)
+        
+        var currentRawHero = NativeSaveBridge.readHero(
+            stagedArchive.absolutePath, 
+            hero.isMultiplayer, 
+            false, 
+            hero.gameMod == com.example.data.model.GameMod.HELLFIRE, 
+            hero.gameMod == com.example.data.model.GameMod.HELLFIRE
+        )
 
         try {
             // Local patch function to apply changes to the staged archive
             fun patch(field: String, value: Any) {
-                NativeSaveBridge.patchField(
-                    stagedArchive.absolutePath,
+                currentRawHero = NativeSaveBridge.patchField(
+                    currentRawHero,
                     field,
                     value
                 )
             }
 
             // Patch Stats
-            patch("strength", hero.strength)
-            patch("magic", hero.magic)
-            patch("dexterity", hero.dexterity)
-            patch("vitality", hero.vitality)
-            patch("gold", hero.gold)
+            patch("baseStrength", hero.strength.toLong())
+            patch("baseMagic", hero.magic.toLong())
+            patch("baseDexterity", hero.dexterity.toLong())
+            patch("baseVitality", hero.vitality.toLong())
+            patch("gold", hero.gold.toLong())
             
             // Serialize InvBody
             val invBody = mutableListOf<Map<String, Any>>()
