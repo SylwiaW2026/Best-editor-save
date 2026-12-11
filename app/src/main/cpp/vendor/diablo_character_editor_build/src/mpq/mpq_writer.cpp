@@ -50,7 +50,7 @@ constexpr uint32_t HashEntrySize = BlockEntriesCount * sizeof(MpqHashEntry);
 
 // We store the block and the hash entry tables immediately after the header.
 // This is unlike most other MPQ archives, that store these at the end of the file.
-constexpr long MpqBlockEntryOffset = sizeof(MpqFileHeader);
+constexpr long MpqBlockEntryOffset = MpqFileHeader::DiabloSize;
 constexpr long MpqHashEntryOffset = MpqBlockEntryOffset + BlockEntrySize;
 constexpr long MpqTableEndOffset = MpqHashEntryOffset + HashEntrySize;
 
