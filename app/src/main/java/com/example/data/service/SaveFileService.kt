@@ -39,7 +39,6 @@ class SaveFileService {
     ): ByteArray {
         val stagedArchive = File.createTempFile("native_save", ".mpq")
         stagedArchive.writeBytes(originalBytes)
-        val rawHero = NativeSaveBridge.parseHero(originalBytes)
 
         try {
             // Local patch function to apply changes to the staged archive
@@ -83,7 +82,7 @@ class SaveFileService {
 
             NativeSaveBridge.writeHero(
                 stagedArchive.absolutePath,
-                rawHero,
+                originalBytes,
                 hero.isMultiplayer,
                 false,
                 hero.gameMod == com.example.data.model.GameMod.HELLFIRE,
