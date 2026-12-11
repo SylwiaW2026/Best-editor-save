@@ -122,6 +122,24 @@ fun HeroOverviewScreen(
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }
+                    
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    // Emergency Fix Button
+                    Button(
+                        onClick = {
+                            viewModel.updateLevel(1)
+                            viewModel.modifyStat("strength", 50 - hero.strength)
+                            viewModel.updateLife(100, 100)
+                            viewModel.updateMana(50, 50)
+                            viewModel.showMessage("Postać naprawiona (Lv 1, Str 50, HP/MP 100/50)")
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = BloodRedBright),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                        modifier = Modifier.height(30.dp)
+                    ) {
+                        Text("Fix Level 1 (Awaryjnie)", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
         }
@@ -486,7 +504,7 @@ fun HeroOverviewScreen(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Slider(
-                    value = hero.level.toFloat(),
+                    value = hero.level.coerceIn(1, maxLvl).toFloat(),
                     onValueChange = { viewModel.updateLevel(it.toInt()) },
                     valueRange = 1f..maxLvl.toFloat(),
                     steps = maxLvl - 2,
