@@ -256,34 +256,33 @@ MpqBlockEntry *MpqWriter::NewBlock(uint32_t *blockIndex)
 
 void MpqWriter::AllocBlock(uint32_t blockOffset, uint32_t blockSize)
 {
-	MpqBlockEntry *block;
-	bool expand;
+	MpqBlockEntry *block = blockTable_.get();
+	bool merged;
 	do {
-		block = blockTable_.get();
-		expand = false;
-		for (unsigned i = BlockEntriesCount; i-- != 0; ++block) {
-			// Expand to adjacent blocks.
+		merged = false;
+		for (unsigned i = 0; i < BlockEntriesCount; ++i, ++block) {
 			if (!IsAllocatedUnusedBlock(block))
 				continue;
+
+			// Adjacent to the beginning of the free block
 			if (block->offset + block->packedSize == blockOffset) {
 				blockOffset = block->offset;
 				blockSize += block->packedSize;
-				memset(block, 0, sizeof(MpqBlockEntry));
-				expand = true;
+				std::memset(block, 0, sizeof(MpqBlockEntry));
+				merged = true;
 				break;
 			}
+			// Adjacent to the end of the free block
 			if (blockOffset + blockSize == block->offset) {
 				blockSize += block->packedSize;
-				memset(block, 0, sizeof(MpqBlockEntry));
-				expand = true;
+				std::memset(block, 0, sizeof(MpqBlockEntry));
+				merged = true;
 				break;
 			}
 		}
-	} while (expand);
-	if (blockOffset + blockSize > size_) {
-		// Expanded beyond EOF, this should never happen.
-		app_fatal("MPQ free list error");
-	}
+		if (merged) block = blockTable_.get(); // Restart scan from beginning
+	} while (merged);
+
 	if (blockOffset + blockSize == size_) {
 		size_ = blockOffset;
 	} else {
@@ -504,7 +503,9 @@ void MpqWriter::RemoveHashEntry(std::string_view filename)
 	hashEntry->block = MpqHashEntry::DeletedBlock;
 	const uint32_t blockOffset = block->offset;
 	const uint32_t blockSize = block->packedSize;
-	memset(block, 0, sizeof(*block));
+	// Mark as unused: keep offset and size, clear flags/unpackedSize.
+	block->flags = 0;
+	block->unpackedSize = 0;
 	AllocBlock(blockOffset, blockSize);
 }
 
