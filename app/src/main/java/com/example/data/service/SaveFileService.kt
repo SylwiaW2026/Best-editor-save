@@ -26,6 +26,7 @@ class SaveFileService {
         return mapOf(
             "itemId" to item.itemId,
             "baseItemId" to item.baseItemId,
+            "uniqueId" to item.uniqueId,
             "quality" to item.quality.name,
             "bDur" to item.durability,
             "bMDur" to item.maxDurability,
