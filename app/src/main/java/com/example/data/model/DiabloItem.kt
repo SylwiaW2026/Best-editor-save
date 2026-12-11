@@ -55,7 +55,9 @@ data class DiabloItem(
     val recommendedClasses: List<HeroClass> = emptyList(),
     val defaultSlot: EquipSlot? = null,
     val iSeed: Int = Random.nextInt(1, Int.MAX_VALUE),
-    val itemIndex: Int = 0
+    val itemIndex: Int = 0,
+    val baseItemId: Int = 0,
+    val uniqueId: Int = 0
 ) {
     val fullTitle: String
         get() = when (quality) {

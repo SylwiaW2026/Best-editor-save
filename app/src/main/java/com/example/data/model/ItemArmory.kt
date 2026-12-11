@@ -9,6 +9,8 @@ object ItemArmory {
         DiabloItem(
             name = "The Grandfather",
             itemId = 85, // UITEM_GRANDFATHER
+            baseItemId = 85,
+            uniqueId = 85,
             baseType = "Great Sword",
             quality = ItemQuality.UNIQUE,
             minDamage = 13,
@@ -30,6 +32,8 @@ object ItemArmory {
         DiabloItem(
             name = "Arkaine's Valor",
             itemId = 31, // UITEM_VALOR
+            baseItemId = 44, // Splint Mail
+            uniqueId = 31,
             baseType = "Splint Mail",
             quality = ItemQuality.UNIQUE,
             armorClass = 25,
@@ -45,6 +49,8 @@ object ItemArmory {
         DiabloItem(
             name = "Lightsabre",
             itemId = 30, // UITEM_LIGHTSABRE
+            baseItemId = 14, // Bastard Sword
+            uniqueId = 30,
             baseType = "Bastard Sword",
             quality = ItemQuality.UNIQUE,
             minDamage = 6,
@@ -540,6 +546,8 @@ object ItemArmory {
         DiabloItem(
             name = "Veil of Steel",
             itemId = 42,
+            baseItemId = 52, // Great Helm
+            uniqueId = 42,
             baseType = "Great Helm",
             quality = ItemQuality.UNIQUE,
             armorClass = 18,
@@ -680,6 +688,8 @@ object ItemArmory {
         DiabloItem(
             name = "Blackoak Shield",
             itemId = 51,
+            baseItemId = 56, // Small Shield
+            uniqueId = 51,
             baseType = "Small Shield",
             quality = ItemQuality.UNIQUE,
             armorClass = 18,

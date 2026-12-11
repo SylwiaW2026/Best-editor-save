@@ -325,6 +325,10 @@ class CharacterViewModel : ViewModel() {
 
     // Equipment & Inventory
     fun equipItem(slot: EquipSlot, item: DiabloItem) {
+        if (slot == EquipSlot.LEFT_HAND && (item.baseType.contains("Shield", true) || item.baseType.contains("Buckler", true))) {
+            showMessage("Tarcze można zakładać tylko do slotu Off-Hand (Prawa ręka)!")
+            return
+        }
         _character.update { current ->
             val newEquipment = current.equipment.toMutableMap()
             newEquipment[slot] = item
