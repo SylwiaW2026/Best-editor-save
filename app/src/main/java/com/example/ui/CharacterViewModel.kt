@@ -553,9 +553,9 @@ class CharacterViewModel : ViewModel() {
         val equipment = mutableMapOf<EquipSlot, DiabloItem>()
         val inventory = mutableListOf<DiabloItem>()
         val slots = arrayOf(
-            EquipSlot.HEAD, EquipSlot.NECK, EquipSlot.TORSO, 
-            EquipSlot.LEFT_HAND, EquipSlot.RIGHT_HAND, 
-            EquipSlot.LEFT_RING, EquipSlot.RIGHT_RING
+            EquipSlot.HEAD, EquipSlot.LEFT_RING, EquipSlot.RIGHT_RING, 
+            EquipSlot.NECK, EquipSlot.LEFT_HAND, EquipSlot.RIGHT_HAND, 
+            EquipSlot.TORSO
         )
         // pack.h: sizeof(ItemPack)=19, InvBody offset=0x7C.
         for (i in slots.indices) {

@@ -91,12 +91,23 @@ class SaveFileService {
             patch("manaBase", hero.baseMana.toLong() * SaveConstants.HP_MANA_SCALE_FACTOR, Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong())
             patch("maxManaBase", hero.maxMana.toLong() * SaveConstants.HP_MANA_SCALE_FACTOR, Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong())
 
+            // Spell Mapping
+            val pSplLvl = IntArray(37) { 0 }
+            val pSplLvl2 = IntArray(10) { 0 }
+            hero.spellLevels.forEach { (spellId, level) ->
+                val index = com.example.data.parser.DiabloSpellsCatalog.ALL_SPELLS.indexOfFirst { it.id == spellId }
+                if (index in 0..36) pSplLvl[index] = level
+                else if (index in 37..46) pSplLvl2[index - 37] = level
+            }
+            patch("pSplLvl", pSplLvl.toList())
+            patch("pSplLvl2", pSplLvl2.toList())
+
             // Serialize InvBody
             val invBodyBuffer = java.nio.ByteBuffer.allocate(7 * 19)
             val slots = arrayOf(
-                com.example.data.model.EquipSlot.HEAD, com.example.data.model.EquipSlot.NECK, com.example.data.model.EquipSlot.TORSO, 
-                com.example.data.model.EquipSlot.LEFT_HAND, com.example.data.model.EquipSlot.RIGHT_HAND, 
-                com.example.data.model.EquipSlot.LEFT_RING, com.example.data.model.EquipSlot.RIGHT_RING
+                com.example.data.model.EquipSlot.HEAD, com.example.data.model.EquipSlot.LEFT_RING, com.example.data.model.EquipSlot.RIGHT_RING, 
+                com.example.data.model.EquipSlot.NECK, com.example.data.model.EquipSlot.LEFT_HAND, com.example.data.model.EquipSlot.RIGHT_HAND, 
+                com.example.data.model.EquipSlot.TORSO
             )
             for (slot in slots) {
                 invBodyBuffer.put(serializeItem(hero.equipment[slot]))
