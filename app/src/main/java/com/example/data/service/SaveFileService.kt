@@ -59,7 +59,7 @@ try {
 
     // Data Sanitization
     val safeLevel = if (hero.level < 1) 1 else hero.level
-    val safeMaxLife = if (hero.maxLife <= 0) 100 else hero.maxLife
+    val safeMaxLife = if (hero.maxLife <= 0) 100 * 64 else hero.maxLife * 64
     val safeStrength = if (hero.strength <= 0) 10 else hero.strength
     val safeMagic = if (hero.magic < 0) 0 else hero.magic
     val safeDexterity = if (hero.dexterity < 0) 0 else hero.dexterity
@@ -74,11 +74,6 @@ try {
     patch("baseDexterity", safeDexterity.toLong())
     patch("baseVitality", safeVitality.toLong())
     patch("gold", hero.gold.toLong())
-
-    // Serialize InvBody
-    val invBody = ByteArray(7 * 19) // 7 slots * 19 bytes per ItemPack
-    
-    patch("invBody", invBody)
 
     // ...
             NativeSaveBridge.writeHero(

@@ -50,7 +50,7 @@ constexpr uint32_t HashEntrySize = BlockEntriesCount * sizeof(MpqHashEntry);
 
 // We store the block and the hash entry tables immediately after the header.
 // This is unlike most other MPQ archives, that store these at the end of the file.
-constexpr long MpqBlockEntryOffset = MpqFileHeader::DiabloSize;
+constexpr long MpqBlockEntryOffset = sizeof(MpqFileHeader);
 constexpr long MpqHashEntryOffset = MpqBlockEntryOffset + BlockEntrySize;
 constexpr long MpqTableEndOffset = MpqHashEntryOffset + HashEntrySize;
 
@@ -225,9 +225,9 @@ bool MpqWriter::IsValidMpqHeader(MpqFileHeader *hdr) const
 
 bool MpqWriter::ReadMPQHeader(MpqFileHeader *hdr)
 {
-	const bool hasHdr = size_ >= MpqFileHeader::DiabloSize;
+	const bool hasHdr = size_ >= sizeof(*hdr);
 	if (hasHdr) {
-		if (!stream_.Read(reinterpret_cast<char *>(hdr), MpqFileHeader::DiabloSize))
+		if (!stream_.Read(reinterpret_cast<char *>(hdr), sizeof(*hdr)))
 			return false;
 		ByteSwapHdr(hdr);
 	}
@@ -472,7 +472,7 @@ bool MpqWriter::WriteHeader()
 	fhdr.blockEntriesCount = BlockEntriesCount;
 	ByteSwapHdr(&fhdr);
 
-	return stream_.Write(reinterpret_cast<const char *>(&fhdr), MpqFileHeader::DiabloSize);
+	return stream_.Write(reinterpret_cast<const char *>(&fhdr), sizeof(fhdr));
 }
 
 bool MpqWriter::WriteBlockTable()
