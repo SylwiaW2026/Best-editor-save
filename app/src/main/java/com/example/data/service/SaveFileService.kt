@@ -35,6 +35,7 @@ class SaveFileService {
             return buffer.array()
         }
 
+        // iSeed == 0 makes the game treat the slot as empty, so it must never be zero.
         val seed = if (item.iSeed == 0) Random.nextInt(1, Int.MAX_VALUE) else item.iSeed
         val baseId = if (item.baseItemId != 0) item.baseItemId else item.itemId
 
@@ -44,9 +45,10 @@ class SaveFileService {
             ItemQuality.MAGIC -> 1 or (1 shl 1)
             ItemQuality.UNIQUE -> 1 or (2 shl 1)
         }
+        // Uniques carry CF_UNIQUE; every item stores its level in bits 0-5.
         val createInfo = when (item.quality) {
-            ItemQuality.UNIQUE -> UNIQUE_CREATE_FLAG or (50 and CF_LEVEL_MASK)
-            else -> 0
+            ItemQuality.UNIQUE -> UNIQUE_CREATE_FLAG or (ITEM_LEVEL and CF_LEVEL_MASK)
+            else -> ITEM_LEVEL and CF_LEVEL_MASK
         }
 
         buffer.putInt(seed)
@@ -57,7 +59,7 @@ class SaveFileService {
         buffer.put(item.maxDurability.coerceIn(0, 0xFF).toByte())
         buffer.put(item.charges.coerceIn(0, 0xFF).toByte())
         buffer.put(item.maxCharges.coerceIn(0, 0xFF).toByte())
-        buffer.putShort(0) // wValue
+        buffer.putShort(DEFAULT_ITEM_VALUE.toShort()) // wValue
         buffer.putInt(0) // dwBuff
         return buffer.array()
     }
@@ -120,14 +122,38 @@ class SaveFileService {
             }
             patch("invBody", invBodyBuffer.array())
 
-            // Backpack (InvList), 40 slots.
+            // Backpack (InvList), 40 slots. An item that is also equipped must
+            // not be written twice: drop the backpack copy before saving.
+            val equippedIds = hero.equipment.values.map { it.id }.toSet()
+            val backpackItems = hero.inventory
+                .asSequence()
+                .filterNot { it.id in equippedIds }
+                .toList()
+
+            // InvGrid/_pNumInv must stay consistent with InvList, otherwise the
+            // game drops or hides items on load. Build the grid (10x4) together
+            // with the item list: only items that fit are written.
+            val invGrid = ByteArray(INVENTORY_SLOTS)
+            val occupied = BooleanArray(INVENTORY_GRID_WIDTH * INVENTORY_GRID_HEIGHT)
             val invListBuffer = ByteBuffer
                 .allocate(INVENTORY_SLOTS * ITEM_PACK_SIZE)
                 .order(ByteOrder.LITTLE_ENDIAN)
-            for (i in 0 until INVENTORY_SLOTS) {
-                invListBuffer.put(serializeItem(hero.inventory.getOrNull(i)))
+            var numInv = 0
+            for (item in backpackItems) {
+                if (numInv >= INVENTORY_SLOTS) break
+                // Keep InvList packed: a slot is only consumed by a placed item.
+                if (!placeInventoryItem(item, numInv, occupied, invGrid)) continue
+                invListBuffer.put(serializeItem(item))
+                numInv++
+            }
+            val placedCount = numInv
+            while (numInv < INVENTORY_SLOTS) {
+                invListBuffer.put(serializeItem(null))
+                numInv++
             }
             patch("invList", invListBuffer.array())
+            patch("invGrid", invGrid)
+            patch("numInv", placedCount.toLong())
 
             NativeSaveBridge.writeHero(
                 stagedArchive.absolutePath,
@@ -148,6 +174,56 @@ class SaveFileService {
     }
 
     /**
+     * Places one backpack item on the 10x4 inventory grid.
+     *
+     * Mirrors DevilutionX InvGrid encoding: the top-left cell stores the item
+     * index + 1, every other covered cell stores its negative value. Explicit
+     * gridX/gridY coordinates are honored when they are free, otherwise the
+     * first free block is used. Returns false when the item does not fit.
+     */
+    private fun placeInventoryItem(
+        item: DiabloItem,
+        slotIndex: Int,
+        occupied: BooleanArray,
+        invGrid: ByteArray,
+    ): Boolean {
+        val width = item.gridWidth.coerceIn(1, INVENTORY_GRID_WIDTH)
+        val height = item.gridHeight.coerceIn(1, INVENTORY_GRID_HEIGHT)
+
+        fun tryPlace(column: Int, row: Int): Boolean {
+            if (column < 0 || row < 0 ||
+                column + width > INVENTORY_GRID_WIDTH ||
+                row + height > INVENTORY_GRID_HEIGHT
+            ) return false
+            for (r in row until row + height) {
+                for (c in column until column + width) {
+                    if (occupied[r * INVENTORY_GRID_WIDTH + c]) return false
+                }
+            }
+            for (r in row until row + height) {
+                for (c in column until column + width) {
+                    val cell = r * INVENTORY_GRID_WIDTH + c
+                    occupied[cell] = true
+                    invGrid[cell] = if (r == row && c == column) {
+                        (slotIndex + 1).toByte()
+                    } else {
+                        (-(slotIndex + 1)).toByte()
+                    }
+                }
+            }
+            return true
+        }
+
+        if (item.gridX >= 0 && item.gridY >= 0 && tryPlace(item.gridX, item.gridY)) return true
+        for (row in 0..(INVENTORY_GRID_HEIGHT - height)) {
+            for (column in 0..(INVENTORY_GRID_WIDTH - width)) {
+                if (tryPlace(column, row)) return true
+            }
+        }
+        return false
+    }
+
+    /**
      * Analyzes MPQ header info from raw bytes (useful for diagnostic).
      */
     fun analyzeHeader(bytes: ByteArray): MpqHeaderInfo {
@@ -165,9 +241,16 @@ class SaveFileService {
         /** sizeof(ItemPack) from pack.h (packed struct). */
         const val ITEM_PACK_SIZE = 19
         const val INVENTORY_SLOTS = 40
+        /** DevilutionX inventory grid dimensions (cells). */
+        const val INVENTORY_GRID_WIDTH = 10
+        const val INVENTORY_GRID_HEIGHT = 4
         /** CF_UNIQUE (1 << 9) and CF_LEVEL (0x3F) from DevilutionX items.h. */
         const val UNIQUE_CREATE_FLAG = 0x200
         const val CF_LEVEL_MASK = 0x3F
+        /** Item level written into iCreateInfo for non-unique items. */
+        const val ITEM_LEVEL = 50
+        /** Default wValue written for items without an explicit value. */
+        const val DEFAULT_ITEM_VALUE = 100
         val INV_BODY_SLOTS = arrayOf(
             EquipSlot.HEAD,
             EquipSlot.LEFT_RING,

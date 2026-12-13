@@ -47,31 +47,44 @@ void JsonToItemPack(const json &j, ItemPack &item)
 }
 
 void BuildItemPack(const json &itemMeta, ItemPack &item) {
+    // Item level written into iCreateInfo (bits 0-5) for every non-unique item.
+    constexpr int ItemLevel = 50;
+    constexpr uint16_t EmptyItemIdx = 0xFFFF;
+
     int baseId = itemMeta.value("baseItemId", itemMeta.value("itemId", 0));
-    [[maybe_unused]] int uniqueId = itemMeta.value("uniqueId", 0);
-    
-    std::string quality = itemMeta.value("quality", "NORMAL");
-    
-    if (quality == "UNIQUE") {
-        item.idx = static_cast<uint16_t>(baseId);
-        item.bId = 5; // identified | ITEM_QUALITY_UNIQUE
-        item.iCreateInfo = 0x200 | (50 & 0x3F); // CF_UNIQUE | item level
-        item.iSeed = static_cast<uint32_t>(itemMeta.value("iSeed", 1));
-    } else {
-        int itemLevel = itemMeta.value("itemLevel", 0);
-        int magical = (quality == "MAGIC") ? 1 : 0;
-        item.bId = (static_cast<uint8_t>(magical) << 1) | 1;
-        item.iCreateInfo = (static_cast<uint16_t>(itemLevel) & 0x3F);
-        item.idx = static_cast<uint16_t>(baseId);
-        // iSeed == 0 is treated as an empty slot, so make sure it is non-zero.
-        item.iSeed = static_cast<uint32_t>(std::rand()) + 1u;
+
+    // Empty inventory cells are marked with idx == 0xFFFF and iSeed == 0.
+    if (baseId <= 0 || itemMeta.value("idx", 0) == EmptyItemIdx) {
+        item = ItemPack{};
+        item.idx = EmptyItemIdx;
+        return;
     }
-    
-    item.bDur = static_cast<uint8_t>(itemMeta.value("bDur", 0));
-    item.bMDur = static_cast<uint8_t>(itemMeta.value("bMDur", 0));
+
+    // iSeed == 0 is treated as an empty slot, so it must never be zero.
+    uint32_t seed = static_cast<uint32_t>(itemMeta.value("iSeed", 0));
+    if (seed == 0)
+        seed = static_cast<uint32_t>(std::rand()) % 0x7FFFFFFFu + 1u;
+    item.iSeed = seed;
+
+    std::string quality = itemMeta.value("quality", "NORMAL");
+
+    item.idx = static_cast<uint16_t>(baseId);
+    if (quality == "UNIQUE") {
+        item.bId = 5; // identified | ITEM_QUALITY_UNIQUE
+        item.iCreateInfo = static_cast<uint16_t>(0x200 | (ItemLevel & 0x3F)); // CF_UNIQUE | item level
+    } else if (quality == "MAGIC") {
+        item.bId = 3; // identified | ITEM_QUALITY_MAGIC
+        item.iCreateInfo = static_cast<uint16_t>(ItemLevel & 0x3F);
+    } else {
+        item.bId = 1; // identified | ITEM_QUALITY_NORMAL
+        item.iCreateInfo = static_cast<uint16_t>(ItemLevel & 0x3F);
+    }
+
+    item.bDur = static_cast<uint8_t>(itemMeta.value("bDur", 50));
+    item.bMDur = static_cast<uint8_t>(itemMeta.value("bMDur", 50));
     item.bCh = static_cast<uint8_t>(itemMeta.value("bCh", 0));
     item.bMCh = static_cast<uint8_t>(itemMeta.value("bMCh", 0));
-    item.wValue = static_cast<uint16_t>(itemMeta.value("wValue", 0));
+    item.wValue = static_cast<uint16_t>(itemMeta.value("wValue", 100));
     item.dwBuff = static_cast<uint32_t>(itemMeta.value("dwBuff", 0));
 }
 
