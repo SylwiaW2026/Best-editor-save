@@ -75,8 +75,10 @@ class SaveFileService {
             return buffer.array()
         }
 
-        // iSeed == 0 makes the game treat the slot as empty, so it must never be zero.
-        val seed = if (item.iSeed == 0) Random.nextInt(1, Int.MAX_VALUE) else item.iSeed
+        // iSeed == 0 makes the game treat the slot as empty, except for quest
+        // uniques whose uid (stored in iSeed) may legitimately be 0.
+        val seed = if (item.fromSave) item.iSeed
+        else if (item.iSeed == 0) Random.nextInt(1, Int.MAX_VALUE) else item.iSeed
         val baseId = if (item.baseItemId != 0) item.baseItemId else item.itemId
 
         // bId = identified flag (bit 0) | item quality (bits 1-2).

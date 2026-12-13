@@ -18,6 +18,8 @@ data class ModItemData(
     val itemType: String,
     val equipType: String,
     val uniqueBaseItem: String,
+    /** `miscId` column (e.g. `STAFF`, `RING`, `UNIQUE`). */
+    val miscId: String,
     val minMonsterLevel: Int,
     val durability: Int,
     val minDamage: Int,
@@ -44,6 +46,22 @@ data class ModItemData(
         }
 }
 
+/** One row of `item_prefixes.tsv` / `item_suffixes.tsv`. */
+data class ModAffixData(
+    val name: String,
+    val power: String,
+    val value1: Int,
+    val value2: Int,
+    val minLevel: Int,
+    val itemTypes: String,
+    val alignment: String,
+    val chance: Int,
+    val useful: Boolean,
+    val minVal: Int,
+    val maxVal: Int,
+    val multVal: Int,
+)
+
 /** One row of `uniqueitems.tsv` / `unique_itemdat.tsv`. */
 data class ModUniqueItemData(
     /** Row index in the unique table (matches DevilutionX `UITEM_*` order). */
@@ -66,6 +84,9 @@ class ModDataRepository private constructor(
     private val itemsByClassicId = mutableMapOf<Int, ModItemData>()
     private val itemsByTableIndex = mutableMapOf<Int, ModItemData>()
     private val uniqueById = mutableMapOf<Int, ModUniqueItemData>()
+    private val baseItemIdByUniqueToken = mutableMapOf<String, Int>()
+    private val prefixes = mutableListOf<ModAffixData>()
+    private val suffixes = mutableListOf<ModAffixData>()
 
     /** Non-fatal parsing problems, useful in logcat. */
     val loadErrors: List<String> get() = errors.toList()
@@ -90,16 +111,39 @@ class ModDataRepository private constructor(
 
     fun uniqueItem(id: Int): ModUniqueItemData? = uniqueById[id]
 
-    fun findUniqueItemByName(name: String): ModUniqueItemData? {
-        val needle = name.trim()
-        if (needle.isEmpty()) return null
-        return uniqueById.values.firstOrNull { it.name.equals(needle, ignoreCase = true) }
-            ?: uniqueById.values.firstOrNull { it.name.contains(needle, ignoreCase = true) }
+    /** Base item id owning [token] in the `uniqueBaseItem` column. */
+    fun baseItemIdForUniqueToken(token: String): Int? =
+        if (token.isBlank() || token.equals("NONE", true)) null
+        else baseItemIdByUniqueToken[token.uppercase()]
+
+    /** Uniques of [token] available at [level], in table order. */
+    fun uniqueItemsForToken(token: String, level: Int): List<ModUniqueItemData> {
+        if (token.isBlank() || token.equals("NONE", true)) return emptyList()
+        return uniqueById.values.filter {
+            it.baseItem.equals(token, ignoreCase = true) && level >= it.minLevel
+        }
     }
+
+    fun findUniqueItemByName(name: String): ModUniqueItemData? {
+        val needle = normalizeName(name)
+        if (needle.isEmpty()) return null
+        return uniqueById.values.firstOrNull { normalizeName(it.name) == needle }
+            ?: uniqueById.values.firstOrNull { normalizeName(it.name).contains(needle) }
+    }
+
+    private fun normalizeName(value: String): String =
+        value.trim().lowercase()
+            .removePrefix("the ")
+            .replace("'", "")
+            .replace("’", "")
 
     fun allItems(): Collection<ModItemData> = itemsByTableIndex.values
 
     fun allUniqueItems(): Collection<ModUniqueItemData> = uniqueById.values
+
+    fun allPrefixes(): List<ModAffixData> = prefixes.toList()
+
+    fun allSuffixes(): List<ModAffixData> = suffixes.toList()
 
     val hasItems: Boolean get() = itemsByTableIndex.isNotEmpty()
     val hasUniqueItems: Boolean get() = uniqueById.isNotEmpty()
@@ -121,6 +165,13 @@ class ModDataRepository private constructor(
 
         if (uniqueFile == null) errors += "No unique items TSV found in assets/$ASSET_DIR"
         else parseUniqueItems(uniqueFile)
+
+        val prefixFile = pickAffixFile(files, "prefix")
+        val suffixFile = pickAffixFile(files, "suffix")
+        if (prefixFile == null) errors += "No item prefixes TSV found"
+        else prefixFile.let { parseAffixes(it, prefixes) }
+        if (suffixFile == null) errors += "No item suffixes TSV found"
+        else suffixFile.let { parseAffixes(it, suffixes) }
 
         Log.d(
             TAG,
@@ -155,6 +206,55 @@ class ModDataRepository private constructor(
         if (it.startsWith("devilutionx", ignoreCase = true)) 0 else 1
     }
 
+    private fun pickAffixFile(files: List<String>, keyword: String): String? =
+        files
+            .filter { it.lowercase().contains(keyword) }
+            .sortedWith(preferDevilutionX())
+            .firstOrNull()
+
+    private fun parseAffixes(fileName: String, target: MutableList<ModAffixData>) {
+        val text = readAsset(fileName) ?: return
+        val rows = readRows(text)
+        if (rows.isEmpty()) return
+        val header = rows.first()
+        val nameCol = header.indexOfColumn("name")
+        if (nameCol < 0) {
+            errors += "$fileName has no 'name' column"
+            return
+        }
+        val powerCol = header.indexOfColumn("power")
+        val v1Col = header.indexOfColumn("power.value1")
+        val v2Col = header.indexOfColumn("power.value2")
+        val minLevelCol = header.indexOfColumn("minlevel")
+        val typesCol = header.indexOfColumn("itemtypes")
+        val alignCol = header.indexOfColumn("alignment")
+        val chanceCol = header.indexOfColumn("chance")
+        val usefulCol = header.indexOfColumn("useful")
+        val minValCol = header.indexOfColumn("minval")
+        val maxValCol = header.indexOfColumn("maxval")
+        val multValCol = header.indexOfColumn("multval")
+
+        for (index in 1 until rows.size) {
+            val row = rows[index]
+            val name = row.getOrNull(nameCol)?.trim().orEmpty()
+            if (name.isEmpty()) continue
+            target += ModAffixData(
+                name = name,
+                power = row.getOrNull(powerCol)?.trim().orEmpty(),
+                value1 = row.intAt(v1Col),
+                value2 = row.intAt(v2Col),
+                minLevel = row.intAt(minLevelCol),
+                itemTypes = row.getOrNull(typesCol)?.trim().orEmpty(),
+                alignment = row.getOrNull(alignCol)?.trim().orEmpty(),
+                chance = row.intAt(chanceCol),
+                useful = row.getOrNull(usefulCol)?.toBooleanStrictOrNull() ?: false,
+                minVal = row.intAt(minValCol),
+                maxVal = row.intAt(maxValCol),
+                multVal = row.intAt(multValCol),
+            )
+        }
+    }
+
     private fun readAsset(name: String): String? = runCatching {
         assets.open("$ASSET_DIR/$name").bufferedReader().use { it.readText() }
     }.getOrElse {
@@ -180,6 +280,7 @@ class ModDataRepository private constructor(
         val itemTypeCol = header.indexOfColumn("itemtype")
         val equipCol = header.indexOfColumn("equiptype")
         val uniqueBaseCol = header.indexOfColumn("uniquebaseitem")
+        val miscCol = header.indexOfColumn("miscid")
         val minMlvlCol = header.indexOfColumn("minmonsterlevel")
         val durCol = header.indexOfColumn("durability")
         val minDamCol = header.indexOfColumn("mindamage")
@@ -211,6 +312,7 @@ class ModDataRepository private constructor(
                 itemType = row.getOrNull(itemTypeCol)?.trim().orEmpty(),
                 equipType = row.getOrNull(equipCol)?.trim().orEmpty(),
                 uniqueBaseItem = row.getOrNull(uniqueBaseCol)?.trim().orEmpty(),
+                miscId = row.getOrNull(miscCol)?.trim().orEmpty(),
                 minMonsterLevel = row.intAt(minMlvlCol),
                 durability = row.intAt(durCol),
                 minDamage = row.intAt(minDamCol),
@@ -224,6 +326,10 @@ class ModDataRepository private constructor(
             )
             itemsByTableIndex[tableIndex] = item
             if (classicId >= 0) itemsByClassicId[classicId] = item
+            val token = item.uniqueBaseItem
+            if (classicId >= 0 && token.isNotBlank() && !token.equals("NONE", true)) {
+                baseItemIdByUniqueToken.putIfAbsent(token.uppercase(), classicId)
+            }
         }
     }
 

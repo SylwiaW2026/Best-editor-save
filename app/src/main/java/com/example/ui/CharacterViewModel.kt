@@ -3,6 +3,7 @@ package com.example.ui
 import androidx.lifecycle.ViewModel
 import android.util.Log
 import com.example.data.local.CustomItemRepository
+import com.example.data.local.ItemSeedGenerator
 import com.example.data.local.ModDataRepository
 import com.example.data.model.*
 import com.example.data.parser.*
@@ -163,12 +164,7 @@ class CharacterViewModel : ViewModel() {
     fun equipRecommendedLoadout() {
         val current = _character.value
         val loadout = ItemArmory.getFullRecommendedLoadout(current.heroClass, current.gameMod)
-            .mapValues { (_, item) ->
-                item.copy(
-                    id = java.util.UUID.randomUUID().toString(),
-                    iSeed = kotlin.random.Random.nextInt(1, Int.MAX_VALUE),
-                )
-            }
+            .mapValues { (_, item) -> newItemInstance(item, generateUniqueSeed = true) }
         _character.update { it.copy(equipment = loadout) }
         showMessage("Equipped recommended loadout for ${current.heroClass.displayName} (${loadout.size} items)")
     }
@@ -355,10 +351,8 @@ class CharacterViewModel : ViewModel() {
         val isEquippingFromInventory = _character.value.inventory.any { it.id == item.id }
         // Armory entries are shared templates; equip a fresh instance with its own
         // id and seed so two slots never point at the same item.
-        val itemToEquip = if (isEquippingFromInventory) item else item.copy(
-            id = java.util.UUID.randomUUID().toString(),
-            iSeed = kotlin.random.Random.nextInt(1, Int.MAX_VALUE),
-        )
+        val itemToEquip = if (isEquippingFromInventory) item
+            else newItemInstance(item, generateUniqueSeed = true)
 
         var equipped = false
         _character.update { current ->
@@ -414,16 +408,45 @@ class CharacterViewModel : ViewModel() {
     fun addItemToInventory(item: DiabloItem) {
         _character.update { current ->
             if (current.inventory.size < 40) {
-                val newItem = item.copy(
-                    id = java.util.UUID.randomUUID().toString(),
-                    iSeed = kotlin.random.Random.nextInt(1, Int.MAX_VALUE),
-                )
+                val newItem = newItemInstance(item, generateUniqueSeed = true)
                 current.copy(inventory = current.inventory + newItem)
             } else {
                 current
             }
         }
         showMessage("Added ${item.fullTitle} to Backpack")
+    }
+
+    /**
+     * Catalog entries are shared templates. Make a fresh instance with a new id;
+     * for uniques, ask [ItemSeedGenerator] for a seed that recreates that unique
+     * in game (instead of a random item of the same base type).
+     */
+    private fun newItemInstance(item: DiabloItem, generateUniqueSeed: Boolean): DiabloItem {
+        val prepared = if (generateUniqueSeed) withGeneratedUniqueSeed(item) else item
+        return prepared.copy(
+            id = java.util.UUID.randomUUID().toString(),
+            iSeed = if (prepared.fromSave) prepared.iSeed
+            else kotlin.random.Random.nextInt(1, Int.MAX_VALUE),
+            originalRawBytes = null,
+            saveItemIndex = -1,
+        )
+    }
+
+    private fun withGeneratedUniqueSeed(item: DiabloItem): DiabloItem {
+        if (item.quality != ItemQuality.UNIQUE) return item
+        val repo = ModDataRepository.peek() ?: return item
+        val generated = ItemSeedGenerator.generate(repo, item.name) ?: return item
+        return item.copy(
+            baseItemId = generated.itemId,
+            iSeed = generated.iSeed,
+            iCreateInfo = generated.iCreateInfo,
+            dwBuff = generated.dwBuff,
+            wValue = 100,
+            fromSave = true,
+            saveItemIndex = -1,
+            originalRawBytes = null,
+        )
     }
 
     fun removeItemFromInventory(itemId: String) {
@@ -606,8 +629,9 @@ class CharacterViewModel : ViewModel() {
             val iSeed = buffer.getInt(offset)
             val iCreateInfo = buffer.getShort(offset + 4).toInt() and 0xFFFF
             val saveIdx = buffer.getShort(offset + 6).toInt() and 0xFFFF
-            // Empty slots are packed as idx == 0xFFFF with a zero seed.
-            if (saveIdx == 0xFFFF || iSeed == 0) return null
+            // Empty slots are packed as idx == 0xFFFF (or all zeroes). A zero
+            // seed with a real idx is valid for quest uniques (uid 0).
+            if (saveIdx == 0xFFFF || (saveIdx == 0 && iSeed == 0)) return null
             // Hellfire saves use the expanded table; normalise to classic ids.
             val idx = SaveConstants.fromSaveItemIndex(saveIdx, isHellfire)
 
