@@ -24,7 +24,7 @@ class SaveFileService {
         joinToString(separator = "") { "%02X".format(it.toInt() and 0xFF) }
 
     /** True when the item fields still match the raw ItemPack read from the save. */
-    private fun rawItemMatches(raw: ByteArray, item: DiabloItem): Boolean {
+    private fun rawItemMatches(raw: ByteArray, item: DiabloItem, hellfire: Boolean): Boolean {
         val expectedQuality = when (item.quality) {
             ItemQuality.NORMAL -> 0
             ItemQuality.MAGIC -> 1
@@ -35,7 +35,9 @@ class SaveFileService {
             raw[2].toInt() == ((item.iSeed shr 16) and 0xFF) &&
             raw[3].toInt() == ((item.iSeed shr 24) and 0xFF) &&
             ((raw[4].toInt() and 0xFF) or ((raw[5].toInt() and 0xFF) shl 8)) == item.iCreateInfo &&
-            ((raw[6].toInt() and 0xFF) or ((raw[7].toInt() and 0xFF) shl 8)) == item.baseItemId &&
+            (((raw[6].toInt() and 0xFF) or ((raw[7].toInt() and 0xFF) shl 8)) ==
+                (if (item.saveItemIndex >= 0) item.saveItemIndex
+                else SaveConstants.toSaveItemIndex(item.baseItemId, hellfire))) &&
             (((raw[8].toInt() and 0xFF) shr 1) and 0x3) == expectedQuality &&
             (raw[9].toInt() and 0xFF) == item.durability &&
             (raw[10].toInt() and 0xFF) == item.maxDurability &&
@@ -46,20 +48,6 @@ class SaveFileService {
             raw[16].toInt() == ((item.dwBuff shr 8) and 0xFF) &&
             raw[17].toInt() == ((item.dwBuff shr 16) and 0xFF) &&
             raw[18].toInt() == ((item.dwBuff shr 24) and 0xFF)
-    }
-
-    /**
-     * Hellfire saves store the expanded item table index (oils + Scroll of Search),
-     * while the catalog uses the classic Diablo indices. Mirrors DevilutionX
-     * RemapItemIdxFromDiablo.
-     */
-    private fun toSaveItemIndex(classicIdx: Int, hellfire: Boolean): Int {
-        if (!hellfire) return classicIdx
-        return when {
-            classicIdx >= 88 -> classicIdx + 5
-            classicIdx >= 83 -> classicIdx + 4
-            else -> classicIdx
-        }
     }
 
     /**
@@ -81,7 +69,7 @@ class SaveFileService {
         // Items read from a save are written back byte-for-byte: the raw ItemPack
         // keeps iSeed/flags/mod fields that the editor does not model.
         val raw = item.originalRawBytes
-        if (raw != null && raw.size == ITEM_PACK_SIZE && rawItemMatches(raw, item)) {
+        if (raw != null && raw.size == ITEM_PACK_SIZE && rawItemMatches(raw, item, hellfire)) {
             buffer.put(raw)
             Log.d("D1ItemBuild", "item=\"${item.name}\" rawBytes=${raw.toHexString()} (passthrough)")
             return buffer.array()
@@ -106,7 +94,8 @@ class SaveFileService {
             else -> ITEM_LEVEL and CF_LEVEL_MASK
         }
         val wValue = if (item.fromSave) item.wValue else DEFAULT_ITEM_VALUE
-        val saveIdx = toSaveItemIndex(baseId, hellfire)
+        val saveIdx = if (item.saveItemIndex >= 0) item.saveItemIndex
+            else SaveConstants.toSaveItemIndex(baseId, hellfire)
 
         buffer.putInt(seed)
         buffer.putShort(createInfo.toShort())

@@ -69,6 +69,8 @@ data class DiabloItem(
     val originalRawBytes: ByteArray? = null,
     /** True when no catalog template matched the save's base item id (mod item). */
     val isUnknownType: Boolean = false,
+    /** Exact idx read from the save (Hellfire/expanded table), -1 for new items. */
+    val saveItemIndex: Int = -1,
     /** Raw iCreateInfo from the save (0 = derive from quality when writing). */
     val iCreateInfo: Int = 0,
     /** Raw wValue from the save (gold amount, stack size; 0 = default). */

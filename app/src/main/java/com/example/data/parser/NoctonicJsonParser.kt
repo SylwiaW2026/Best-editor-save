@@ -93,6 +93,7 @@ object NoctonicJsonParser {
         obj.put("quality", item.quality.name)
         obj.put("iSeed", item.iSeed)
         obj.put("isUnknownType", item.isUnknownType)
+        if (item.saveItemIndex >= 0) obj.put("saveItemIndex", item.saveItemIndex)
         item.originalRawBytes?.let { obj.put("rawBytes", it.toHexString()) }
         if (item.fromSave) {
             obj.put("iCreateInfo", item.iCreateInfo)
@@ -281,6 +282,7 @@ object NoctonicJsonParser {
             uniqueId = obj.optInt("uniqueId", 0),
             iSeed = obj.optInt("iSeed", kotlin.random.Random.nextInt(1, Int.MAX_VALUE)),
             isUnknownType = obj.optBoolean("isUnknownType", false),
+            saveItemIndex = obj.optInt("saveItemIndex", -1),
             originalRawBytes = obj.optString("rawBytes", "")
                 .takeIf { it.length == RAW_ITEM_HEX_LENGTH }
                 ?.hexToBytesOrNull(),

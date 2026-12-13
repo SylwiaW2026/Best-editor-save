@@ -3,6 +3,7 @@ package com.example.ui
 import androidx.lifecycle.ViewModel
 import android.util.Log
 import com.example.data.local.CustomItemRepository
+import com.example.data.local.ModDataRepository
 import com.example.data.model.*
 import com.example.data.parser.*
 import com.example.data.parser.SaveConstants
@@ -507,7 +508,7 @@ class CharacterViewModel : ViewModel() {
                 importedOriginalSave = bytes.copyOf()
                 importedRawHero = rawHero.copyOf()
                 _hasImportedNativeSave.value = true
-                val parsedHero = parseNativePlayerPack(rawHero).copy(
+                val parsedHero = parseNativePlayerPack(rawHero, isHellfire).copy(
                     isMultiplayer = isMultiplayer,
                     gameMod = if (isHellfire) GameMod.HELLFIRE else _character.value.gameMod
                 ) 
@@ -540,7 +541,7 @@ class CharacterViewModel : ViewModel() {
             null
         }
     }
-    private fun parseNativePlayerPack(raw: ByteArray): HeroCharacter {
+    private fun parseNativePlayerPack(raw: ByteArray, isHellfire: Boolean = false): HeroCharacter {
         val buffer = ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN)
         
         // Keep in sync with sizeof(PlayerPack) in native pack.h.
@@ -604,9 +605,11 @@ class CharacterViewModel : ViewModel() {
             if (offset + 19 > raw.size) return null
             val iSeed = buffer.getInt(offset)
             val iCreateInfo = buffer.getShort(offset + 4).toInt() and 0xFFFF
-            val idx = buffer.getShort(offset + 6).toInt() and 0xFFFF
+            val saveIdx = buffer.getShort(offset + 6).toInt() and 0xFFFF
             // Empty slots are packed as idx == 0xFFFF with a zero seed.
-            if (idx == 0xFFFF || iSeed == 0) return null
+            if (saveIdx == 0xFFFF || iSeed == 0) return null
+            // Hellfire saves use the expanded table; normalise to classic ids.
+            val idx = SaveConstants.fromSaveItemIndex(saveIdx, isHellfire)
 
             val bId = buffer.get(offset + 8).toInt() and 0xFF
             val bDur = buffer.get(offset + 9).toInt() and 0xFF
@@ -628,10 +631,21 @@ class CharacterViewModel : ViewModel() {
             } ?: ItemArmory.FULL_ITEM_LIBRARY.firstOrNull {
                 it.baseItemId == idx
             }
+            val modInfo = if (template == null) {
+                ModDataRepository.peek()?.let { repo ->
+                    if (isHellfire && SaveConstants.isHellfireOnlyIndex(saveIdx)) {
+                        repo.itemByTableIndex(saveIdx)
+                    } else {
+                        repo.itemByClassicId(idx) ?: repo.itemByTableIndex(idx)
+                    }
+                }
+            } else null
+            val fallbackName = modInfo?.name ?: "Unknown Item (ID: $idx)"
             val base = template ?: DiabloItem(
-                name = "Unknown Item (ID: $idx)",
-                baseType = "Unknown Item (ID: $idx)",
+                name = fallbackName,
+                baseType = fallbackName,
                 baseItemId = idx,
+                defaultSlot = modInfo?.defaultSlot,
                 isUnknownType = true
             )
 
@@ -640,6 +654,7 @@ class CharacterViewModel : ViewModel() {
                 baseItemId = idx,
                 iSeed = iSeed,
                 fromSave = true,
+                saveItemIndex = saveIdx,
                 // Keep the exact 19 bytes for a byte-for-byte write-back.
                 originalRawBytes = ByteArray(19) { buffer.get(offset + it) },
                 iCreateInfo = iCreateInfo,
@@ -655,10 +670,16 @@ class CharacterViewModel : ViewModel() {
         
         fun isUnknownItem(item: DiabloItem): Boolean = item.isUnknownType
 
-        /** Gives catalog-less (mod) items a readable, slot-based label. */
+        /** Gives catalog-less (mod) items a readable label: user name > TSV name > slot. */
         fun nameForSlot(item: DiabloItem, slot: EquipSlot): DiabloItem {
             if (!isUnknownItem(item)) return item
-            val label = when (slot) {
+            val customName = CustomItemRepository.peek()?.getCustomName(item.baseItemId)
+            val modName = ModDataRepository.peek()?.itemName(item.baseItemId)
+            val label = customName ?: modName
+            if (label != null) {
+                return item.copy(name = label, baseType = label, defaultSlot = slot)
+            }
+            val slotLabel = when (slot) {
                 EquipSlot.LEFT_HAND -> "Unknown Weapon"
                 EquipSlot.RIGHT_HAND -> "Unknown Shield"
                 EquipSlot.TORSO -> "Unknown Armor"
@@ -667,7 +688,7 @@ class CharacterViewModel : ViewModel() {
                 EquipSlot.LEFT_RING, EquipSlot.RIGHT_RING -> "Unknown Ring"
             }
             // baseType drives fullTitle/inferredSlot for NORMAL items.
-            val titled = "$label (ID: ${item.baseItemId})"
+            val titled = "$slotLabel (ID: ${item.baseItemId})"
             return item.copy(name = titled, baseType = titled, defaultSlot = slot)
         }
 
@@ -745,7 +766,9 @@ class CharacterViewModel : ViewModel() {
             return
         }
         val trimmed = name.trim()
-        val label = trimmed.ifEmpty { "Unknown Item (ID: ${item.baseItemId})" }
+        val fallback = ModDataRepository.peek()?.itemName(item.baseItemId)
+            ?: "Unknown Item (ID: ${item.baseItemId})"
+        val label = trimmed.ifEmpty { fallback }
         repo.setCustomName(item.baseItemId, trimmed)
         _character.update { current ->
             fun renamed(candidate: DiabloItem): DiabloItem {
