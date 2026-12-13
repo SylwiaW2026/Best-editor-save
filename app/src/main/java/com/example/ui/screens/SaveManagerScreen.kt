@@ -127,6 +127,31 @@ fun SaveManagerScreen(
         }
     }
 
+    val createDictionaryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                val json = viewModel.exportCustomItemDictionary()
+                val output = context.contentResolver.openOutputStream(uri, "wt")
+                    ?: error("Android could not open the selected dictionary destination.")
+                output.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+                viewModel.showMessage("Custom item dictionary exported.")
+            }.onFailure {
+                viewModel.showMessage("Dictionary export failed: ${it.message}")
+            }
+        }
+    }
+
+    val importDictionaryLauncher = rememberSaveFilePicker(
+        onFileSelected = { bytes, filename ->
+            if (viewModel.importCustomItemDictionary(bytes.decodeToString())) {
+                viewModel.showMessage("Imported dictionary from $filename")
+            }
+        },
+        onError = { msg -> viewModel.showMessage("Dictionary import failed: $msg") }
+    )
+
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
@@ -347,6 +372,61 @@ fun SaveManagerScreen(
                         modifier = Modifier.weight(1f)
                     ) {
                         Text("Wklej JSON", fontSize = 11.sp, color = ArcaneBlueBright)
+                    }
+                }
+            }
+        }
+
+        // Custom item dictionary (mod item names)
+        item {
+            GothicCard(borderColor = ArcaneBlueDark) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.MenuBook, contentDescription = null, tint = ArcaneBlueBright)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Słownik przedmiotów modów", color = ArcaneBlueBright, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Nazwy dla nieznanych ID przedmiotów (np. 126 → „Orła Cień”). " +
+                        "Możesz przygotować plik JSON w Excelu i zaimportować go tutaj.",
+                    color = BoneGray,
+                    fontSize = 12.sp,
+                    lineHeight = 18.sp
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = { createDictionaryLauncher.launch("custom_items.json") },
+                        border = BorderStroke(1.dp, ArcaneBlueDark),
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("export_custom_items_button")
+                    ) {
+                        Icon(Icons.Default.FileUpload, contentDescription = null, tint = ArcaneBlueBright, modifier = Modifier.size(14.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Eksportuj Słownik", fontSize = 11.sp, color = ArcaneBlueBright)
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            importDictionaryLauncher.launch(
+                                arrayOf("application/json", "text/plain", "application/octet-stream")
+                            )
+                        },
+                        border = BorderStroke(1.dp, ArcaneBlueDark),
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("import_custom_items_button")
+                    ) {
+                        Icon(Icons.Default.FileDownload, contentDescription = null, tint = ArcaneBlueBright, modifier = Modifier.size(14.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Importuj Słownik", fontSize = 11.sp, color = ArcaneBlueBright)
                     }
                 }
             }

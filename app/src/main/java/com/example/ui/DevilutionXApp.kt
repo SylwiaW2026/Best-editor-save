@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.data.local.CustomItemRepository
 import com.example.data.model.GameMod
 import com.example.ui.screens.*
 import com.example.ui.theme.*
@@ -36,6 +37,8 @@ fun DevilutionXApp(
     viewModel: CharacterViewModel = viewModel()
 ) {
     val context = LocalContext.current
+    // Loads the custom item dictionary once per process (filesDir/custom_items.json).
+    remember { CustomItemRepository.get(context) }
     val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri: Uri? ->
         if (uri != null) {
             runCatching {

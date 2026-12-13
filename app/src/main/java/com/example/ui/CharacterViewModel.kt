@@ -2,6 +2,7 @@ package com.example.ui
 
 import androidx.lifecycle.ViewModel
 import android.util.Log
+import com.example.data.local.CustomItemRepository
 import com.example.data.model.*
 import com.example.data.parser.*
 import com.example.data.parser.SaveConstants
@@ -432,7 +433,7 @@ class CharacterViewModel : ViewModel() {
             importedOriginalSave = null
             importedRawHero = null
             _hasImportedNativeSave.value = false
-            _character.value = loaded
+            _character.value = applyCustomItemNames(loaded)
             showMessage("Successfully imported character: ${loaded.name} (Lv ${loaded.level} ${loaded.heroClass.displayName})")
             true
         } catch (e: Exception) {
@@ -650,7 +651,7 @@ class CharacterViewModel : ViewModel() {
             }
             // baseType drives fullTitle/inferredSlot for NORMAL items.
             val titled = "$label (ID: ${item.baseItemId})"
-            return item.copy(name = titled, baseType = titled)
+            return item.copy(name = titled, baseType = titled, defaultSlot = slot)
         }
 
         fun itemFitsSlot(item: DiabloItem, slot: EquipSlot): Boolean {
@@ -689,7 +690,7 @@ class CharacterViewModel : ViewModel() {
             parseItem(0x101 + i * 19)?.let { inventory.add(it) }
         }
 
-        return _character.value.copy(
+        val parsed = _character.value.copy(
             name = if (parsedName.isBlank()) "Bezimienny" else parsedName,
             heroClass = heroClass,
             level = level,
@@ -713,6 +714,65 @@ class CharacterViewModel : ViewModel() {
             spellLevels = spellLevels,
             equipment = equipment,
             inventory = inventory
+        )
+        return applyCustomItemNames(parsed)
+    }
+
+    // Custom item dictionary (names for mod items unknown to ItemArmory)
+    fun customNameFor(id: Int): String? = CustomItemRepository.peek()?.getCustomName(id)
+
+    fun setCustomItemName(item: DiabloItem, name: String) {
+        val repo = CustomItemRepository.peek()
+        if (repo == null) {
+            showMessage("Custom item dictionary is not initialized.")
+            return
+        }
+        val trimmed = name.trim()
+        val label = trimmed.ifEmpty { "Unknown Item (ID: ${item.baseItemId})" }
+        repo.setCustomName(item.baseItemId, trimmed)
+        _character.update { current ->
+            fun renamed(candidate: DiabloItem): DiabloItem {
+                if (!candidate.isUnknownType || candidate.baseItemId != item.baseItemId) return candidate
+                return candidate.copy(name = label, baseType = label)
+            }
+            current.copy(
+                equipment = current.equipment.mapValues { (_, candidate) -> renamed(candidate) },
+                inventory = current.inventory.map { renamed(it) },
+                belt = current.belt.map { it?.let(::renamed) }
+            )
+        }
+        showMessage(
+            if (trimmed.isEmpty()) "Cleared name for item ID ${item.baseItemId}"
+            else "Saved name: $trimmed"
+        )
+    }
+
+    fun exportCustomItemDictionary(): String =
+        CustomItemRepository.peek()?.exportToJson() ?: "{}"
+
+    fun importCustomItemDictionary(json: String): Boolean {
+        val repo = CustomItemRepository.peek() ?: return false
+        return runCatching {
+            repo.importFromJson(json)
+            _character.update { applyCustomItemNames(it) }
+            true
+        }.getOrElse {
+            showMessage("Dictionary import failed: ${it.message}")
+            false
+        }
+    }
+
+    private fun applyCustomItemNames(hero: HeroCharacter): HeroCharacter {
+        val repo = CustomItemRepository.peek() ?: return hero
+        fun named(candidate: DiabloItem): DiabloItem {
+            if (!candidate.isUnknownType) return candidate
+            val name = repo.getCustomName(candidate.baseItemId) ?: return candidate
+            return candidate.copy(name = name, baseType = name)
+        }
+        return hero.copy(
+            equipment = hero.equipment.mapValues { (_, candidate) -> named(candidate) },
+            inventory = hero.inventory.map { named(it) },
+            belt = hero.belt.map { it?.let(::named) }
         )
     }
 

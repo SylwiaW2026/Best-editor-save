@@ -36,6 +36,8 @@ fun InventoryScreen(
 ) {
     val hero by viewModel.character.collectAsState()
     var inspectedItem by remember { mutableStateOf<Pair<DiabloItem, EquipSlot?>?>(null) }
+    var renamingItem by remember { mutableStateOf<DiabloItem?>(null) }
+    var renameText by remember { mutableStateOf("") }
 
     // 2-3 Proposed items per slot for current class & mod
     val proposedBySlot = remember(hero.heroClass, hero.gameMod) {
@@ -360,6 +362,22 @@ fun InventoryScreen(
                                         )
                                     }
 
+                                    if (item.isUnknownType) {
+                                        IconButton(
+                                            onClick = {
+                                                renameText = viewModel.customNameFor(item.baseItemId) ?: item.name
+                                                renamingItem = item
+                                            },
+                                            modifier = Modifier.size(32.dp)
+                                        ) {
+                                            Icon(
+                                                Icons.Default.Edit,
+                                                contentDescription = "Rename unknown item",
+                                                tint = DemonicGoldBright
+                                            )
+                                        }
+                                    }
+
                                     IconButton(
                                         onClick = { viewModel.removeItemFromInventory(item.id) },
                                         modifier = Modifier.size(32.dp)
@@ -431,6 +449,26 @@ fun InventoryScreen(
                     if (item.extraDescription.isNotBlank()) {
                         Text(item.extraDescription, color = DemonicGold, fontSize = 12.sp, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
                     }
+                    if (item.isUnknownType) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        OutlinedButton(
+                            onClick = {
+                                renameText = viewModel.customNameFor(item.baseItemId) ?: item.name
+                                renamingItem = item
+                                inspectedItem = null
+                            },
+                            border = BorderStroke(1.dp, DemonicGoldDark)
+                        ) {
+                            Icon(
+                                Icons.Default.Edit,
+                                contentDescription = null,
+                                tint = DemonicGoldBright,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Zmień nazwę", fontSize = 11.sp, color = DemonicGoldBright)
+                        }
+                    }
                 }
             },
             confirmButton = {
@@ -472,6 +510,51 @@ fun InventoryScreen(
             dismissButton = {
                 TextButton(onClick = { inspectedItem = null }) {
                     Text("Close", color = BoneGray)
+                }
+            }
+        )
+    }
+
+    // Rename dialog for unknown (mod) items
+    renamingItem?.let { item ->
+        AlertDialog(
+            onDismissRequest = { renamingItem = null },
+            containerColor = DiabloSurface,
+            title = {
+                Text(
+                    text = "Nazwa przedmiotu (ID: ${item.baseItemId})",
+                    color = DemonicGold,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "Nazwa jest zapisywana lokalnie i używana dla wszystkich przedmiotów o tym ID.",
+                        color = BoneGray,
+                        fontSize = 12.sp
+                    )
+                    OutlinedTextField(
+                        value = renameText,
+                        onValueChange = { renameText = it.take(60) },
+                        singleLine = true,
+                        label = { Text("Nazwa") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.setCustomItemName(item, renameText)
+                    renamingItem = null
+                }) {
+                    Text("Zapisz", color = DemonicGoldBright)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { renamingItem = null }) {
+                    Text("Anuluj", color = BoneGray)
                 }
             }
         )
