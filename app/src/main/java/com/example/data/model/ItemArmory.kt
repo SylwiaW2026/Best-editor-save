@@ -9,7 +9,7 @@ object ItemArmory {
         DiabloItem(
             name = "The Grandfather",
             itemId = 85, // UITEM_GRANDFATHER
-            baseItemId = 85,
+            baseItemId = 124,
             uniqueId = 85,
             baseType = "Great Sword",
             isTwoHanded = true,
@@ -33,7 +33,7 @@ object ItemArmory {
         DiabloItem(
             name = "Arkaine's Valor",
             itemId = 31, // UITEM_VALOR
-            baseItemId = 44, // Splint Mail
+            baseItemId = 66, // Splint Mail
             uniqueId = 31,
             baseType = "Splint Mail",
             quality = ItemQuality.UNIQUE,
@@ -50,7 +50,7 @@ object ItemArmory {
         DiabloItem(
             name = "Lightsabre",
             itemId = 30, // UITEM_LIGHTSABRE
-            baseItemId = 14, // Bastard Sword
+            baseItemId = 122, // Bastard Sword
             uniqueId = 30,
             baseType = "Bastard Sword",
             quality = ItemQuality.UNIQUE,
@@ -70,6 +70,7 @@ object ItemArmory {
             name = "King's Bastard Sword",
             itemId = 15, // Generic Magic Bastard Sword ID
             baseType = "Bastard Sword",
+            baseItemId = 122,
             quality = ItemQuality.MAGIC,
             prefix = "King's",
             damageBonus = 175,
@@ -84,6 +85,7 @@ object ItemArmory {
             name = "Obsidian Ring of the Zodiac",
             itemId = 61, // Generic Magic Ring ID
             baseType = "Ring",
+            baseItemId = 151,
             quality = ItemQuality.MAGIC,
             prefix = "Obsidian",
             suffix = "of the Zodiac",
@@ -105,6 +107,7 @@ object ItemArmory {
             name = "Windforce",
             itemId = 31,
             baseType = "Long War Bow",
+            baseItemId = 145,
             isTwoHanded = true,
             quality = ItemQuality.UNIQUE,
             minDamage = 1,
@@ -125,6 +128,7 @@ object ItemArmory {
             name = "Eaglehorn",
             itemId = 32,
             baseType = "Composite Bow",
+            baseItemId = 141,
             isTwoHanded = true,
             quality = ItemQuality.UNIQUE,
             minDamage = 4,
@@ -144,6 +148,7 @@ object ItemArmory {
             name = "Deadlier Hunter",
             itemId = 33,
             baseType = "Short Bow",
+            baseItemId = 138,
             isTwoHanded = true,
             quality = ItemQuality.UNIQUE,
             minDamage = 3,
@@ -161,6 +166,7 @@ object ItemArmory {
             name = "Blackoak Bow",
             itemId = 34,
             baseType = "Long Bow",
+            baseItemId = 140,
             isTwoHanded = true,
             quality = ItemQuality.UNIQUE,
             minDamage = 2,
@@ -178,6 +184,7 @@ object ItemArmory {
             name = "The Needler",
             itemId = 35,
             baseType = "Short Bow",
+            baseItemId = 138,
             isTwoHanded = true,
             quality = ItemQuality.UNIQUE,
             minDamage = 1,
@@ -199,6 +206,7 @@ object ItemArmory {
             name = "Arch-Angel's Staff of Apocalypse",
             itemId = 501,
             baseType = "War Staff",
+            baseItemId = 150,
             isTwoHanded = true,
             quality = ItemQuality.MAGIC,
             prefix = "Arch-Angel's",
@@ -219,6 +227,7 @@ object ItemArmory {
             name = "Naj's Puzzler",
             itemId = 36,
             baseType = "Long Staff",
+            baseItemId = 147,
             isTwoHanded = true,
             quality = ItemQuality.UNIQUE,
             charges = 57,
@@ -236,6 +245,7 @@ object ItemArmory {
             name = "Staff of Shadows",
             itemId = 37,
             baseType = "Quarterstaff",
+            baseItemId = 149,
             isTwoHanded = true,
             quality = ItemQuality.UNIQUE,
             minDamage = 6,
@@ -253,6 +263,7 @@ object ItemArmory {
             name = "Gleamsong",
             itemId = 38,
             baseType = "Short Staff",
+            baseItemId = 146,
             isTwoHanded = true,
             quality = ItemQuality.UNIQUE,
             charges = 30,
@@ -269,6 +280,7 @@ object ItemArmory {
             name = "Mindcry",
             itemId = 39,
             baseType = "Long Staff",
+            baseItemId = 147,
             isTwoHanded = true,
             quality = ItemQuality.UNIQUE,
             minDamage = 4,
@@ -287,6 +299,7 @@ object ItemArmory {
             name = "Thundercall",
             itemId = 40,
             baseType = "Composite Staff",
+            baseItemId = 148,
             isTwoHanded = true,
             quality = ItemQuality.UNIQUE,
             charges = 25,
@@ -307,6 +320,7 @@ object ItemArmory {
             name = "Messerschmidt's Reaver",
             itemId = 10,
             baseType = "Great Axe",
+            baseItemId = 130,
             isTwoHanded = true,
             quality = ItemQuality.UNIQUE,
             minDamage = 12,
@@ -327,6 +341,7 @@ object ItemArmory {
             name = "The Butcher's Cleaver",
             itemId = 11,
             baseType = "Cleaver",
+            baseItemId = 6,
             isTwoHanded = true,
             quality = ItemQuality.UNIQUE,
             minDamage = 4,
@@ -344,6 +359,7 @@ object ItemArmory {
         DiabloItem(
             name = "Hellslayer",
             baseType = "Battle Axe",
+            baseItemId = 129,
             isTwoHanded = true,
             quality = ItemQuality.UNIQUE,
             minDamage = 10,
@@ -361,6 +377,7 @@ object ItemArmory {
         DiabloItem(
             name = "Schaefer's Hammer",
             baseType = "War Hammer",
+            baseItemId = 133,
             quality = ItemQuality.UNIQUE,
             minDamage = 9,
             maxDamage = 22,
@@ -378,6 +395,7 @@ object ItemArmory {
             name = "The Dreamflange",
             itemId = 14,
             baseType = "Mace",
+            baseItemId = 131,
             quality = ItemQuality.UNIQUE,
             minDamage = 3,
             maxDamage = 8,
@@ -395,6 +413,7 @@ object ItemArmory {
             name = "Civerb's Cudgel",
             itemId = 4,
             baseType = "Club",
+            baseItemId = 135,
             quality = ItemQuality.UNIQUE,
             minDamage = 1,
             maxDamage = 6,
@@ -414,6 +433,7 @@ object ItemArmory {
             name = "Godly Plate of the Whale",
             itemId = 23,
             baseType = "Full Plate Mail",
+            baseItemId = 70,
             quality = ItemQuality.MAGIC,
             prefix = "Godly",
             suffix = "of the Whale",
@@ -433,6 +453,7 @@ object ItemArmory {
             name = "Arkaine's Valor",
             itemId = 2,
             baseType = "Splint Mail",
+            baseItemId = 66,
             quality = ItemQuality.UNIQUE,
             armorClass = 25,
             hitPointsBonus = 10,
@@ -448,6 +469,7 @@ object ItemArmory {
             name = "Demonspike Coat",
             itemId = 16,
             baseType = "Full Plate Mail",
+            baseItemId = 70,
             quality = ItemQuality.UNIQUE,
             armorClass = 100,
             fireResist = 50,
@@ -463,6 +485,7 @@ object ItemArmory {
             name = "Naj's Light Plate",
             itemId = 17,
             baseType = "Light Plate",
+            baseItemId = 67,
             quality = ItemQuality.UNIQUE,
             armorClass = 45,
             allAttributesBonus = 5,
@@ -479,6 +502,7 @@ object ItemArmory {
             name = "The Rainbow Cloak",
             itemId = 18,
             baseType = "Cloak",
+            baseItemId = 56,
             quality = ItemQuality.UNIQUE,
             armorClass = 12,
             fireResist = 25,
@@ -496,6 +520,7 @@ object ItemArmory {
             name = "Leather of Aut",
             itemId = 19,
             baseType = "Hard Leather Armor",
+            baseItemId = 60,
             quality = ItemQuality.UNIQUE,
             armorClass = 15,
             toHitBonus = 20,
@@ -511,6 +536,7 @@ object ItemArmory {
             name = "Bovine Plate",
             itemId = 20,
             baseType = "Cow Hide Mail",
+            baseItemId = 70,
             quality = ItemQuality.UNIQUE,
             armorClass = 150,
             hitPointsBonus = 50,
@@ -526,6 +552,7 @@ object ItemArmory {
             name = "The Gladiator's Bane",
             itemId = 21,
             baseType = "Studded Leather",
+            baseItemId = 61,
             quality = ItemQuality.UNIQUE,
             armorClass = 25,
             hitPointsBonus = 20,
@@ -545,6 +572,7 @@ object ItemArmory {
             name = "The Thinking Cap",
             itemId = 41,
             baseType = "Skull Cap",
+            baseItemId = 49,
             quality = ItemQuality.UNIQUE,
             armorClass = 2,
             manaBonus = 30,
@@ -561,7 +589,7 @@ object ItemArmory {
         DiabloItem(
             name = "Veil of Steel",
             itemId = 42,
-            baseItemId = 52, // Great Helm
+            baseItemId = 53, // Great Helm
             uniqueId = 42,
             baseType = "Great Helm",
             quality = ItemQuality.UNIQUE,
@@ -581,6 +609,7 @@ object ItemArmory {
             name = "Gotterdamerung",
             itemId = 43,
             baseType = "Great Helm",
+            baseItemId = 53,
             quality = ItemQuality.UNIQUE,
             armorClass = 60,
             allAttributesBonus = 20,
@@ -595,6 +624,7 @@ object ItemArmory {
             name = "Royal Crest of Alton",
             itemId = 44,
             baseType = "Crown",
+            baseItemId = 52,
             quality = ItemQuality.UNIQUE,
             armorClass = 12,
             allAttributesBonus = 10,
@@ -612,6 +642,7 @@ object ItemArmory {
             name = "Harlequin Crest",
             itemId = 45,
             baseType = "Cap",
+            baseItemId = 48,
             quality = ItemQuality.UNIQUE,
             armorClass = 2,
             allAttributesBonus = 2,
@@ -628,6 +659,7 @@ object ItemArmory {
             name = "Overlord's Helm",
             itemId = 46,
             baseType = "Great Helm",
+            baseItemId = 53,
             quality = ItemQuality.UNIQUE,
             armorClass = 15,
             strengthReq = 50,
@@ -644,6 +676,7 @@ object ItemArmory {
             name = "Helm of Spirits",
             itemId = 47,
             baseType = "Helm",
+            baseItemId = 50,
             quality = ItemQuality.UNIQUE,
             armorClass = 8,
             hitPointsBonus = 10,
@@ -662,6 +695,7 @@ object ItemArmory {
             name = "Stormshield",
             itemId = 48,
             baseType = "Gothic Shield",
+            baseItemId = 76,
             quality = ItemQuality.UNIQUE,
             armorClass = 40,
             isIndestructible = true,
@@ -676,6 +710,7 @@ object ItemArmory {
             name = "Holy Defender",
             itemId = 49,
             baseType = "Large Shield",
+            baseItemId = 73,
             quality = ItemQuality.UNIQUE,
             armorClass = 15,
             fireResist = 20,
@@ -690,6 +725,7 @@ object ItemArmory {
             name = "The Dragon's Breach",
             itemId = 50,
             baseType = "Kite Shield",
+            baseItemId = 74,
             quality = ItemQuality.UNIQUE,
             armorClass = 18,
             fireResist = 50,
@@ -703,7 +739,7 @@ object ItemArmory {
         DiabloItem(
             name = "Blackoak Shield",
             itemId = 51,
-            baseItemId = 56, // Small Shield
+            baseItemId = 72, // Small Shield
             uniqueId = 51,
             baseType = "Small Shield",
             quality = ItemQuality.UNIQUE,
@@ -721,6 +757,7 @@ object ItemArmory {
             name = "Deflector",
             itemId = 52,
             baseType = "Buckler",
+            baseItemId = 71,
             quality = ItemQuality.UNIQUE,
             armorClass = 10,
             extraDescription = "Reflects incoming arrows and missile spells back at attackers",
@@ -738,6 +775,7 @@ object ItemArmory {
             name = "Obsidian Ring of the Zodiac",
             itemId = 600,
             baseType = "Ring",
+            baseItemId = 151,
             quality = ItemQuality.MAGIC,
             prefix = "Obsidian",
             suffix = "of the Zodiac",
@@ -755,6 +793,7 @@ object ItemArmory {
         DiabloItem(
             name = "Dragon's Ring of the Zodiac",
             baseType = "Ring",
+            baseItemId = 151,
             quality = ItemQuality.MAGIC,
             prefix = "Dragon's",
             suffix = "of the Zodiac",
@@ -770,6 +809,7 @@ object ItemArmory {
         DiabloItem(
             name = "Obsidian Amulet of the Zodiac",
             baseType = "Amulet",
+            baseItemId = 154,
             quality = ItemQuality.MAGIC,
             prefix = "Obsidian",
             suffix = "of the Zodiac",
@@ -787,6 +827,7 @@ object ItemArmory {
         DiabloItem(
             name = "Dragon's Amulet of the Zodiac",
             baseType = "Amulet",
+            baseItemId = 154,
             quality = ItemQuality.MAGIC,
             prefix = "Dragon's",
             suffix = "of the Zodiac",
@@ -802,6 +843,7 @@ object ItemArmory {
         DiabloItem(
             name = "Optic Amulet",
             baseType = "Amulet",
+            baseItemId = 154,
             quality = ItemQuality.UNIQUE,
             allAttributesBonus = 5,
             lightningResist = 20,
@@ -815,6 +857,7 @@ object ItemArmory {
         DiabloItem(
             name = "Ring of Engagement",
             baseType = "Ring",
+            baseItemId = 151,
             quality = ItemQuality.UNIQUE,
             armorClass = 5,
             extraDescription = "Thorns enchantment: damages attackers when they strike you",
@@ -827,6 +870,7 @@ object ItemArmory {
         DiabloItem(
             name = "Ring of Regha",
             baseType = "Ring",
+            baseItemId = 151,
             quality = ItemQuality.UNIQUE,
             magicResist = 25,
             manaBonus = 20,
@@ -844,6 +888,7 @@ object ItemArmory {
         DiabloItem(
             name = "Full Rejuvenation Potion",
             baseType = "Potion",
+            baseItemId = 82,
             quality = ItemQuality.NORMAL,
             extraDescription = "Instantly restores 100% of both Life and Mana pools",
             modOrigin = GameMod.VANILLA_DIABLO,
@@ -854,6 +899,7 @@ object ItemArmory {
         DiabloItem(
             name = "Elixir of Strength",
             baseType = "Potion",
+            baseItemId = 83,
             quality = ItemQuality.NORMAL,
             extraDescription = "Permanently increases Strength by 1 attribute point",
             modOrigin = GameMod.VANILLA_DIABLO,
@@ -864,6 +910,7 @@ object ItemArmory {
         DiabloItem(
             name = "Elixir of Magic",
             baseType = "Potion",
+            baseItemId = 84,
             quality = ItemQuality.NORMAL,
             extraDescription = "Permanently increases Magic by 1 attribute point",
             modOrigin = GameMod.VANILLA_DIABLO,
@@ -874,6 +921,7 @@ object ItemArmory {
         DiabloItem(
             name = "Elixir of Dexterity",
             baseType = "Potion",
+            baseItemId = 85,
             quality = ItemQuality.NORMAL,
             extraDescription = "Permanently increases Dexterity by 1 attribute point",
             modOrigin = GameMod.VANILLA_DIABLO,
@@ -884,6 +932,7 @@ object ItemArmory {
         DiabloItem(
             name = "Elixir of Vitality",
             baseType = "Potion",
+            baseItemId = 86,
             quality = ItemQuality.NORMAL,
             extraDescription = "Permanently increases Vitality by 1 attribute point",
             modOrigin = GameMod.VANILLA_DIABLO,
@@ -894,6 +943,7 @@ object ItemArmory {
         DiabloItem(
             name = "Oil of Fortitude",
             baseType = "Oil",
+            baseItemId = 35,
             quality = ItemQuality.NORMAL,
             extraDescription = "Hellfire oil: permanently increases max durability of equipped armor",
             modOrigin = GameMod.HELLFIRE,
@@ -904,6 +954,7 @@ object ItemArmory {
         DiabloItem(
             name = "Oil of Sharpness",
             baseType = "Oil",
+            baseItemId = 35,
             quality = ItemQuality.NORMAL,
             extraDescription = "Hellfire oil: permanently buffs max damage of a weapon",
             modOrigin = GameMod.HELLFIRE,
@@ -914,6 +965,7 @@ object ItemArmory {
         DiabloItem(
             name = "Oil of Imperviousness",
             baseType = "Oil",
+            baseItemId = 35,
             quality = ItemQuality.NORMAL,
             extraDescription = "Hellfire oil: renders equipped weapon or armor Indestructible",
             modOrigin = GameMod.HELLFIRE,
@@ -924,6 +976,7 @@ object ItemArmory {
         DiabloItem(
             name = "Scroll of Apocalypse",
             baseType = "Scroll",
+            baseItemId = 108,
             quality = ItemQuality.NORMAL,
             extraDescription = "Unleashes ancient apocalyptic hellfire upon screen",
             modOrigin = GameMod.VANILLA_DIABLO,
@@ -934,6 +987,7 @@ object ItemArmory {
         DiabloItem(
             name = "Scroll of Town Portal",
             baseType = "Scroll",
+            baseItemId = 27,
             quality = ItemQuality.NORMAL,
             extraDescription = "Opens a gateway back to the safety of Tristram",
             modOrigin = GameMod.VANILLA_DIABLO,
@@ -944,6 +998,7 @@ object ItemArmory {
         DiabloItem(
             name = "Rune of Fire",
             baseType = "Rune",
+            baseItemId = 35,
             quality = ItemQuality.NORMAL,
             extraDescription = "Inscribes a fiery explosive trap on the stone floor",
             modOrigin = GameMod.HELLFIRE,
@@ -958,6 +1013,7 @@ object ItemArmory {
         DiabloItem(
             name = "The One Ring",
             baseType = "Ring of Power",
+            baseItemId = 151,
             quality = ItemQuality.UNIQUE,
             allAttributesBonus = 30,
             fireResist = 50,
@@ -976,6 +1032,7 @@ object ItemArmory {
         DiabloItem(
             name = "Narsil (Sword of Elendil)",
             baseType = "Two-Handed Blade",
+            baseItemId = 124,
             isTwoHanded = true,
             quality = ItemQuality.UNIQUE,
             minDamage = 25,
@@ -994,6 +1051,7 @@ object ItemArmory {
         DiabloItem(
             name = "Andúril (Flame of the West)",
             baseType = "Great Sword",
+            baseItemId = 124,
             isTwoHanded = true,
             quality = ItemQuality.UNIQUE,
             minDamage = 30,
@@ -1013,6 +1071,7 @@ object ItemArmory {
         DiabloItem(
             name = "Glamdring (Foe-Hammer)",
             baseType = "Elven Longsword",
+            baseItemId = 120,
             quality = ItemQuality.UNIQUE,
             minDamage = 18,
             maxDamage = 36,
@@ -1029,6 +1088,7 @@ object ItemArmory {
         DiabloItem(
             name = "Sting",
             baseType = "Elven Dagger",
+            baseItemId = 113,
             quality = ItemQuality.UNIQUE,
             minDamage = 8,
             maxDamage = 20,
@@ -1044,6 +1104,7 @@ object ItemArmory {
         DiabloItem(
             name = "Mithril Mail of Erebor",
             baseType = "Mithril Coat",
+            baseItemId = 63,
             quality = ItemQuality.UNIQUE,
             armorClass = 180,
             fireResist = 60,
@@ -1061,6 +1122,7 @@ object ItemArmory {
         DiabloItem(
             name = "Helm of the Witch-King",
             baseType = "Iron Crown of Angmar",
+            baseItemId = 52,
             quality = ItemQuality.UNIQUE,
             armorClass = 45,
             strengthReq = 60,
@@ -1076,6 +1138,7 @@ object ItemArmory {
         DiabloItem(
             name = "Bow of the Galadhrim",
             baseType = "Lothlórien Bow",
+            baseItemId = 140,
             isTwoHanded = true,
             quality = ItemQuality.UNIQUE,
             minDamage = 12,
@@ -1093,6 +1156,7 @@ object ItemArmory {
         DiabloItem(
             name = "Phial of Galadriel",
             baseType = "Crystal Phial",
+            baseItemId = 154,
             quality = ItemQuality.UNIQUE,
             allAttributesBonus = 15,
             manaBonus = 80,
@@ -1107,6 +1171,7 @@ object ItemArmory {
         DiabloItem(
             name = "Grond (Hammer of Underworld)",
             baseType = "War Maul",
+            baseItemId = 137,
             isTwoHanded = true,
             quality = ItemQuality.UNIQUE,
             minDamage = 35,
@@ -1127,6 +1192,7 @@ object ItemArmory {
         DiabloItem(
             name = "VKD Ancient Crusher",
             baseType = "Titan Maul",
+            baseItemId = 137,
             isTwoHanded = true,
             quality = ItemQuality.UNIQUE,
             minDamage = 28,
@@ -1144,6 +1210,7 @@ object ItemArmory {
         DiabloItem(
             name = "Titan's Grip Warhammer",
             baseType = "War Hammer",
+            baseItemId = 133,
             quality = ItemQuality.UNIQUE,
             minDamage = 20,
             maxDamage = 45,
@@ -1160,6 +1227,7 @@ object ItemArmory {
         DiabloItem(
             name = "Aegis of the Colossus",
             baseType = "Tower Shield",
+            baseItemId = 75,
             quality = ItemQuality.UNIQUE,
             armorClass = 65,
             fireResist = 50,
@@ -1175,6 +1243,7 @@ object ItemArmory {
         DiabloItem(
             name = "Shadowlord's Robe",
             baseType = "Archmage Robe",
+            baseItemId = 57,
             quality = ItemQuality.UNIQUE,
             armorClass = 55,
             manaBonus = 120,
@@ -1190,6 +1259,7 @@ object ItemArmory {
         DiabloItem(
             name = "Chaos Plate of the Abyss",
             baseType = "Chaos Plate",
+            baseItemId = 70,
             quality = ItemQuality.UNIQUE,
             armorClass = 210,
             fireResist = 45,
@@ -1205,6 +1275,7 @@ object ItemArmory {
         DiabloItem(
             name = "Bloodweaver Dagger",
             baseType = "Kris Dagger",
+            baseItemId = 113,
             quality = ItemQuality.UNIQUE,
             minDamage = 10,
             maxDamage = 22,
@@ -1220,6 +1291,7 @@ object ItemArmory {
         DiabloItem(
             name = "Netherstone Ring",
             baseType = "Void Ring",
+            baseItemId = 151,
             quality = ItemQuality.UNIQUE,
             allAttributesBonus = 25,
             manaBonus = 40,
