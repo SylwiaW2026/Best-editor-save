@@ -2,6 +2,7 @@ package com.example.data.local
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.example.data.model.ItemArmory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -48,5 +49,31 @@ class ModDataRepositoryTest {
         assertTrue(result!!.questUnique)
         assertEquals(7, result.iSeed)
         assertEquals(28, result.itemId)
+    }
+
+    @Test
+    fun `finds a seed for king's bastard sword`() {
+        val item = ItemArmory.FULL_ITEM_LIBRARY.first { it.name == "King's Bastard Sword" }
+        val result = MagicItemSeedGenerator.generate(repo, item)
+        assertNotNull(result)
+        assertEquals(122, result!!.itemId)
+    }
+
+    @Test
+    fun `finds a seed for godly plate of the whale`() {
+        val item = ItemArmory.FULL_ITEM_LIBRARY.first { it.name == "Godly Plate of the Whale" }
+        val result = MagicItemSeedGenerator.generate(repo, item)
+        assertNotNull(result)
+        assertEquals(70, result!!.itemId)
+    }
+
+    @Test
+    fun `finds a seed for obsidian ring of the zodiac`() {
+        val item = ItemArmory.FULL_ITEM_LIBRARY.first {
+            it.name == "Obsidian Ring of the Zodiac" && it.prefix == "Obsidian"
+        }
+        val result = MagicItemSeedGenerator.generate(repo, item)
+        assertNotNull(result)
+        assertEquals(151, result!!.itemId)
     }
 }

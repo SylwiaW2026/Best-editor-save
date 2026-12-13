@@ -132,19 +132,20 @@ object ItemSeedGenerator {
         return rng.random(100) <= 15
     }
 
-    /** Borland C/C++ LCG used by Diablo 1 and DevilutionX for gameplay RNG. */
-    private class ClassicRng(seed: Int) {
-        private var state = seed
+}
 
-        private fun next(): Int {
-            state = state * 0x015A4E35 + 1
-            return if (state < 0) -state else state
-        }
+/** Borland C/C++ LCG used by Diablo 1 and DevilutionX for gameplay RNG. */
+internal class ClassicRng(seed: Int) {
+    private var state = seed
 
-        fun random(v: Int): Int {
-            if (v <= 0) return 0
-            val value = next()
-            return if (v <= 0xFFFF) (value shr 16) % v else value % v
-        }
+    private fun next(): Int {
+        state = state * 0x015A4E35 + 1
+        return if (state < 0) -state else state
+    }
+
+    fun random(v: Int): Int {
+        if (v <= 0) return 0
+        val value = next()
+        return if (v <= 0xFFFF) (value shr 16) % v else value % v
     }
 }

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import android.util.Log
 import com.example.data.local.CustomItemRepository
 import com.example.data.local.ItemSeedGenerator
+import com.example.data.local.MagicItemSeedGenerator
 import com.example.data.local.ModDataRepository
 import com.example.data.model.*
 import com.example.data.parser.*
@@ -164,7 +165,7 @@ class CharacterViewModel : ViewModel() {
     fun equipRecommendedLoadout() {
         val current = _character.value
         val loadout = ItemArmory.getFullRecommendedLoadout(current.heroClass, current.gameMod)
-            .mapValues { (_, item) -> newItemInstance(item, generateUniqueSeed = true) }
+            .mapValues { (_, item) -> newItemInstance(item, generateSeed = true) }
         _character.update { it.copy(equipment = loadout) }
         showMessage("Equipped recommended loadout for ${current.heroClass.displayName} (${loadout.size} items)")
     }
@@ -352,7 +353,7 @@ class CharacterViewModel : ViewModel() {
         // Armory entries are shared templates; equip a fresh instance with its own
         // id and seed so two slots never point at the same item.
         val itemToEquip = if (isEquippingFromInventory) item
-            else newItemInstance(item, generateUniqueSeed = true)
+            else newItemInstance(item, generateSeed = true)
 
         var equipped = false
         _character.update { current ->
@@ -408,7 +409,7 @@ class CharacterViewModel : ViewModel() {
     fun addItemToInventory(item: DiabloItem) {
         _character.update { current ->
             if (current.inventory.size < 40) {
-                val newItem = newItemInstance(item, generateUniqueSeed = true)
+                val newItem = newItemInstance(item, generateSeed = true)
                 current.copy(inventory = current.inventory + newItem)
             } else {
                 current
@@ -422,8 +423,8 @@ class CharacterViewModel : ViewModel() {
      * for uniques, ask [ItemSeedGenerator] for a seed that recreates that unique
      * in game (instead of a random item of the same base type).
      */
-    private fun newItemInstance(item: DiabloItem, generateUniqueSeed: Boolean): DiabloItem {
-        val prepared = if (generateUniqueSeed) withGeneratedUniqueSeed(item) else item
+    private fun newItemInstance(item: DiabloItem, generateSeed: Boolean): DiabloItem {
+        val prepared = if (generateSeed) withGeneratedItemSeed(item) else item
         return prepared.copy(
             id = java.util.UUID.randomUUID().toString(),
             iSeed = if (prepared.fromSave) prepared.iSeed
@@ -433,21 +434,35 @@ class CharacterViewModel : ViewModel() {
         )
     }
 
-    private fun withGeneratedUniqueSeed(item: DiabloItem): DiabloItem {
-        if (item.quality != ItemQuality.UNIQUE) return item
+    private fun withGeneratedItemSeed(item: DiabloItem): DiabloItem {
         val repo = ModDataRepository.peek() ?: return item
-        val generated = ItemSeedGenerator.generate(repo, item.name) ?: return item
+        val applied = when (item.quality) {
+            ItemQuality.UNIQUE -> ItemSeedGenerator.generate(repo, item.name)?.let {
+                GeneratedSeed(it.itemId, it.iSeed, it.iCreateInfo, it.dwBuff)
+            }
+            ItemQuality.MAGIC -> MagicItemSeedGenerator.generate(repo, item)?.let {
+                GeneratedSeed(it.itemId, it.iSeed, it.iCreateInfo, it.dwBuff)
+            }
+            ItemQuality.NORMAL -> null
+        } ?: return item
         return item.copy(
-            baseItemId = generated.itemId,
-            iSeed = generated.iSeed,
-            iCreateInfo = generated.iCreateInfo,
-            dwBuff = generated.dwBuff,
+            baseItemId = applied.itemId,
+            iSeed = applied.iSeed,
+            iCreateInfo = applied.iCreateInfo,
+            dwBuff = applied.dwBuff,
             wValue = 100,
             fromSave = true,
             saveItemIndex = -1,
             originalRawBytes = null,
         )
     }
+
+    private data class GeneratedSeed(
+        val itemId: Int,
+        val iSeed: Int,
+        val iCreateInfo: Int,
+        val dwBuff: Int,
+    )
 
     fun removeItemFromInventory(itemId: String) {
         _character.update { current ->
