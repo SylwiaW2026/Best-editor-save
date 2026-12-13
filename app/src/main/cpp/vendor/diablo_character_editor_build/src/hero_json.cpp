@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 #include <vector>
@@ -47,14 +48,14 @@ void JsonToItemPack(const json &j, ItemPack &item)
 
 void BuildItemPack(const json &itemMeta, ItemPack &item) {
     int baseId = itemMeta.value("baseItemId", itemMeta.value("itemId", 0));
-    int uniqueId = itemMeta.value("uniqueId", 0);
+    [[maybe_unused]] int uniqueId = itemMeta.value("uniqueId", 0);
     
     std::string quality = itemMeta.value("quality", "NORMAL");
     
     if (quality == "UNIQUE") {
-        item.idx = static_cast<uint16_t>(itemMeta.value("baseItemId", 0));
-        item.bId = 5;
-        item.iCreateInfo = 0x200 | (50 & 0x3F);
+        item.idx = static_cast<uint16_t>(baseId);
+        item.bId = 5; // identified | ITEM_QUALITY_UNIQUE
+        item.iCreateInfo = 0x200 | (50 & 0x3F); // CF_UNIQUE | item level
         item.iSeed = static_cast<uint32_t>(itemMeta.value("iSeed", 1));
     } else {
         int itemLevel = itemMeta.value("itemLevel", 0);
@@ -62,10 +63,16 @@ void BuildItemPack(const json &itemMeta, ItemPack &item) {
         item.bId = (static_cast<uint8_t>(magical) << 1) | 1;
         item.iCreateInfo = (static_cast<uint16_t>(itemLevel) & 0x3F);
         item.idx = static_cast<uint16_t>(baseId);
+        // iSeed == 0 is treated as an empty slot, so make sure it is non-zero.
+        item.iSeed = static_cast<uint32_t>(std::rand()) + 1u;
     }
     
     item.bDur = static_cast<uint8_t>(itemMeta.value("bDur", 0));
     item.bMDur = static_cast<uint8_t>(itemMeta.value("bMDur", 0));
+    item.bCh = static_cast<uint8_t>(itemMeta.value("bCh", 0));
+    item.bMCh = static_cast<uint8_t>(itemMeta.value("bMCh", 0));
+    item.wValue = static_cast<uint16_t>(itemMeta.value("wValue", 0));
+    item.dwBuff = static_cast<uint32_t>(itemMeta.value("dwBuff", 0));
 }
 
 } // namespace

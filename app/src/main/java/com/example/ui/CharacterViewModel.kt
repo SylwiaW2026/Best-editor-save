@@ -343,6 +343,7 @@ class CharacterViewModel : ViewModel() {
             }
         }
 
+        var equipped = false
         _character.update { current ->
             val newEquipment = current.equipment.toMutableMap()
             val newInventory = current.inventory.toMutableList()
@@ -370,9 +371,12 @@ class CharacterViewModel : ViewModel() {
             }
 
             newEquipment[slot] = item
+            equipped = true
             current.copy(equipment = newEquipment, inventory = newInventory)
         }
-        showMessage("Equipped ${item.fullTitle} in ${slot.displayName}")
+        if (equipped) {
+            showMessage("Equipped ${item.fullTitle} in ${slot.displayName}")
+        }
     }
 
     fun unequipItem(slot: EquipSlot) {
