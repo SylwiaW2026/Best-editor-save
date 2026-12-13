@@ -5,16 +5,33 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <string>
 #include <vector>
+
+#ifdef __ANDROID__
+#include <android/log.h>
+#endif
 
 namespace devilution {
 
 using nlohmann::json;
 
 namespace {
+
+#ifdef __ANDROID__
+void LogBuiltItem(const std::string &message)
+{
+    __android_log_print(ANDROID_LOG_INFO, "D1ItemBuild", "%s", message.c_str());
+}
+#else
+void LogBuiltItem(const std::string &message)
+{
+    std::fprintf(stderr, "[D1ItemBuild] %s\n", message.c_str());
+}
+#endif
 
 json ItemPackToJson(const ItemPack &item)
 {
@@ -61,7 +78,8 @@ void BuildItemPack(const json &itemMeta, ItemPack &item) {
     }
 
     // iSeed == 0 is treated as an empty slot, so it must never be zero.
-    uint32_t seed = static_cast<uint32_t>(itemMeta.value("iSeed", 0));
+    const int64_t rawSeed = itemMeta.value("iSeed", int64_t{0});
+    uint32_t seed = rawSeed > 0 ? static_cast<uint32_t>(rawSeed) : 0u;
     if (seed == 0)
         seed = static_cast<uint32_t>(std::rand()) % 0x7FFFFFFFu + 1u;
     item.iSeed = seed;
@@ -86,6 +104,17 @@ void BuildItemPack(const json &itemMeta, ItemPack &item) {
     item.bMCh = static_cast<uint8_t>(itemMeta.value("bMCh", 0));
     item.wValue = static_cast<uint16_t>(itemMeta.value("wValue", 100));
     item.dwBuff = static_cast<uint32_t>(itemMeta.value("dwBuff", 0));
+
+    std::string itemName = itemMeta.value("name", std::string());
+    if (itemName.empty())
+        itemName = itemMeta.value("baseType", std::string("<unnamed>"));
+    char createInfoHex[16];
+    std::snprintf(createInfoHex, sizeof(createInfoHex), "0x%04X", item.iCreateInfo);
+    LogBuiltItem("item=\"" + itemName + "\" quality=" + quality
+        + " baseItemId=" + std::to_string(baseId)
+        + " idx=" + std::to_string(item.idx)
+        + " iCreateInfo=" + createInfoHex
+        + " iSeed=" + std::to_string(item.iSeed));
 }
 
 } // namespace

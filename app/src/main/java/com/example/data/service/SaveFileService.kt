@@ -1,5 +1,6 @@
 package com.example.data.service
 
+import android.util.Log
 import com.example.data.model.DiabloItem
 import com.example.data.model.EquipSlot
 import com.example.data.model.HeroCharacter
@@ -61,6 +62,12 @@ class SaveFileService {
         buffer.put(item.maxCharges.coerceIn(0, 0xFF).toByte())
         buffer.putShort(DEFAULT_ITEM_VALUE.toShort()) // wValue
         buffer.putInt(0) // dwBuff
+        Log.d(
+            "D1ItemBuild",
+            "item=\"${item.name}\" quality=${item.quality} baseItemId=$baseId idx=$baseId " +
+                "bId=$bId iCreateInfo=0x${createInfo.toString(16).uppercase().padStart(4, '0')} " +
+                "iSeed=$seed",
+        )
         return buffer.array()
     }
 
