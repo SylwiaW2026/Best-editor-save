@@ -67,6 +67,8 @@ data class DiabloItem(
      * mod-specific fields). Any future item editor must clear this.
      */
     val originalRawBytes: ByteArray? = null,
+    /** True when no catalog template matched the save's base item id (mod item). */
+    val isUnknownType: Boolean = false,
     /** Raw iCreateInfo from the save (0 = derive from quality when writing). */
     val iCreateInfo: Int = 0,
     /** Raw wValue from the save (gold amount, stack size; 0 = default). */

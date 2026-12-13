@@ -611,9 +611,10 @@ class CharacterViewModel : ViewModel() {
                 it.baseItemId == idx
             }
             val base = template ?: DiabloItem(
-                name = "Item #$idx",
-                baseType = "Item",
-                baseItemId = idx
+                name = "Unknown Item (ID: $idx)",
+                baseType = "Unknown Item (ID: $idx)",
+                baseItemId = idx,
+                isUnknownType = true
             )
 
             return base.copy(
@@ -634,12 +635,34 @@ class CharacterViewModel : ViewModel() {
             )
         }
         
-        fun itemFitsSlot(item: DiabloItem, slot: EquipSlot): Boolean = when (slot) {
-            EquipSlot.HEAD, EquipSlot.TORSO, EquipSlot.NECK -> item.inferredSlot == slot
-            // Rings and hand slots are interchangeable in Diablo saves.
-            EquipSlot.LEFT_RING, EquipSlot.RIGHT_RING -> item.baseType.contains("Ring", ignoreCase = true)
-            EquipSlot.LEFT_HAND, EquipSlot.RIGHT_HAND ->
-                item.inferredSlot == EquipSlot.LEFT_HAND || item.inferredSlot == EquipSlot.RIGHT_HAND
+        fun isUnknownItem(item: DiabloItem): Boolean = item.isUnknownType
+
+        /** Gives catalog-less (mod) items a readable, slot-based label. */
+        fun nameForSlot(item: DiabloItem, slot: EquipSlot): DiabloItem {
+            if (!isUnknownItem(item)) return item
+            val label = when (slot) {
+                EquipSlot.LEFT_HAND -> "Unknown Weapon"
+                EquipSlot.RIGHT_HAND -> "Unknown Shield"
+                EquipSlot.TORSO -> "Unknown Armor"
+                EquipSlot.HEAD -> "Unknown Helm"
+                EquipSlot.NECK -> "Unknown Amulet"
+                EquipSlot.LEFT_RING, EquipSlot.RIGHT_RING -> "Unknown Ring"
+            }
+            // baseType drives fullTitle/inferredSlot for NORMAL items.
+            val titled = "$label (ID: ${item.baseItemId})"
+            return item.copy(name = titled, baseType = titled)
+        }
+
+        fun itemFitsSlot(item: DiabloItem, slot: EquipSlot): Boolean {
+            // Unknown/mod items are trusted to be in the slot the save put them in.
+            if (isUnknownItem(item)) return true
+            return when (slot) {
+                EquipSlot.HEAD, EquipSlot.TORSO, EquipSlot.NECK -> item.inferredSlot == slot
+                // Rings and hand slots are interchangeable in Diablo saves.
+                EquipSlot.LEFT_RING, EquipSlot.RIGHT_RING -> item.baseType.contains("Ring", ignoreCase = true)
+                EquipSlot.LEFT_HAND, EquipSlot.RIGHT_HAND ->
+                    item.inferredSlot == EquipSlot.LEFT_HAND || item.inferredSlot == EquipSlot.RIGHT_HAND
+            }
         }
 
         val equipment = mutableMapOf<EquipSlot, DiabloItem>()
@@ -653,7 +676,8 @@ class CharacterViewModel : ViewModel() {
         for (i in slots.indices) {
             parseItem(0x7C + i * 19)?.let { item ->
                 if (itemFitsSlot(item, slots[i])) {
-                    equipment[slots[i]] = item
+                    // Unknown/mod items get a readable label from their slot.
+                    equipment[slots[i]] = nameForSlot(item, slots[i])
                 } else {
                     inventory.add(item)
                 }
