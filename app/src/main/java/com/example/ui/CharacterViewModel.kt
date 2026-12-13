@@ -620,6 +620,7 @@ class CharacterViewModel : ViewModel() {
                 id = java.util.UUID.randomUUID().toString(),
                 baseItemId = idx,
                 iSeed = iSeed,
+                fromSave = true,
                 iCreateInfo = iCreateInfo,
                 wValue = wValue,
                 dwBuff = dwBuff,
@@ -631,6 +632,14 @@ class CharacterViewModel : ViewModel() {
             )
         }
         
+        fun itemFitsSlot(item: DiabloItem, slot: EquipSlot): Boolean = when (slot) {
+            EquipSlot.HEAD, EquipSlot.TORSO, EquipSlot.NECK -> item.inferredSlot == slot
+            // Rings and hand slots are interchangeable in Diablo saves.
+            EquipSlot.LEFT_RING, EquipSlot.RIGHT_RING -> item.baseType.contains("Ring", ignoreCase = true)
+            EquipSlot.LEFT_HAND, EquipSlot.RIGHT_HAND ->
+                item.inferredSlot == EquipSlot.LEFT_HAND || item.inferredSlot == EquipSlot.RIGHT_HAND
+        }
+
         val equipment = mutableMapOf<EquipSlot, DiabloItem>()
         val inventory = mutableListOf<DiabloItem>()
         val slots = arrayOf(
@@ -641,7 +650,7 @@ class CharacterViewModel : ViewModel() {
         // pack.h: sizeof(ItemPack)=19, InvBody offset=0x7C.
         for (i in slots.indices) {
             parseItem(0x7C + i * 19)?.let { item ->
-                if (item.inferredSlot == slots[i]) {
+                if (itemFitsSlot(item, slots[i])) {
                     equipment[slots[i]] = item
                 } else {
                     inventory.add(item)

@@ -48,13 +48,13 @@ class SaveFileService {
         }
         // Preserve raw flags from the save when present; otherwise derive them
         // (uniques carry CF_UNIQUE, every item stores its level in bits 0-5).
-        val createInfo = if (item.iCreateInfo != 0) {
+        val createInfo = if (item.fromSave) {
             item.iCreateInfo
         } else when (item.quality) {
             ItemQuality.UNIQUE -> UNIQUE_CREATE_FLAG or (ITEM_LEVEL and CF_LEVEL_MASK)
             else -> ITEM_LEVEL and CF_LEVEL_MASK
         }
-        val wValue = if (item.wValue != 0) item.wValue else DEFAULT_ITEM_VALUE
+        val wValue = if (item.fromSave) item.wValue else DEFAULT_ITEM_VALUE
 
         buffer.putInt(seed)
         buffer.putShort(createInfo.toShort())

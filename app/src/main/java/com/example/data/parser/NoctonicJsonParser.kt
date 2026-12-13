@@ -92,9 +92,11 @@ object NoctonicJsonParser {
         obj.put("uniqueId", item.uniqueId)
         obj.put("quality", item.quality.name)
         obj.put("iSeed", item.iSeed)
-        obj.put("iCreateInfo", item.iCreateInfo)
-        obj.put("wValue", item.wValue)
-        obj.put("dwBuff", item.dwBuff)
+        if (item.fromSave) {
+            obj.put("iCreateInfo", item.iCreateInfo)
+            obj.put("wValue", item.wValue)
+            obj.put("dwBuff", item.dwBuff)
+        }
         obj.put("isTwoHanded", item.isTwoHanded)
         obj.put("prefix", item.prefix)
         obj.put("suffix", item.suffix)
@@ -276,6 +278,7 @@ object NoctonicJsonParser {
             baseItemId = baseItemId,
             uniqueId = obj.optInt("uniqueId", 0),
             iSeed = obj.optInt("iSeed", kotlin.random.Random.nextInt(1, Int.MAX_VALUE)),
+            fromSave = obj.has("iCreateInfo"),
             iCreateInfo = obj.optInt("iCreateInfo", 0),
             wValue = obj.optInt("wValue", 0),
             dwBuff = obj.optInt("dwBuff", 0),
