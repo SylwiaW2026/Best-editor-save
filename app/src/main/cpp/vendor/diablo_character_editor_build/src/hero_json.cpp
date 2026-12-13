@@ -33,6 +33,51 @@ void LogBuiltItem(const std::string &message)
 }
 #endif
 
+std::string ItemPackToHex(const ItemPack &item)
+{
+    static constexpr char Digits[] = "0123456789ABCDEF";
+    const auto *bytes = reinterpret_cast<const uint8_t *>(&item);
+    std::string hex;
+    hex.reserve(sizeof(ItemPack) * 2);
+    for (size_t i = 0; i < sizeof(ItemPack); ++i) {
+        hex.push_back(Digits[bytes[i] >> 4]);
+        hex.push_back(Digits[bytes[i] & 0x0F]);
+    }
+    return hex;
+}
+
+bool ItemPackFromHex(const std::string &hex, ItemPack &item)
+{
+    if (hex.size() != sizeof(ItemPack) * 2)
+        return false;
+
+    auto nibble = [](char c) -> int {
+        if (c >= '0' && c <= '9') return c - '0';
+        if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+        if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+        return -1;
+    };
+
+    std::array<uint8_t, sizeof(ItemPack)> bytes{};
+    for (size_t i = 0; i < bytes.size(); ++i) {
+        const int hi = nibble(hex[i * 2]);
+        const int lo = nibble(hex[i * 2 + 1]);
+        if (hi < 0 || lo < 0)
+            return false;
+        bytes[i] = static_cast<uint8_t>((hi << 4) | lo);
+    }
+    std::memcpy(&item, bytes.data(), bytes.size());
+    return true;
+}
+
+/** Restores an ItemPack from a JSON "rawBytes" hex string, if present. */
+bool TryParseRawBytes(const json &itemMeta, ItemPack &item)
+{
+    if (!itemMeta.contains("rawBytes") || !itemMeta["rawBytes"].is_string())
+        return false;
+    return ItemPackFromHex(itemMeta["rawBytes"].get<std::string>(), item);
+}
+
 json ItemPackToJson(const ItemPack &item)
 {
     return json{
@@ -46,11 +91,15 @@ json ItemPackToJson(const ItemPack &item)
         {"bMCh", item.bMCh},
         {"wValue", item.wValue},
         {"dwBuff", item.dwBuff},
+        {"rawBytes", ItemPackToHex(item)},
     };
 }
 
 void JsonToItemPack(const json &j, ItemPack &item)
 {
+    if (TryParseRawBytes(j, item))
+        return;
+
     j.at("iSeed").get_to(item.iSeed);
     j.at("iCreateInfo").get_to(item.iCreateInfo);
     j.at("idx").get_to(item.idx);
@@ -64,6 +113,15 @@ void JsonToItemPack(const json &j, ItemPack &item)
 }
 
 void BuildItemPack(const json &itemMeta, ItemPack &item) {
+    // Unmodified items from a save carry their exact 19 bytes; insert them as-is.
+    if (TryParseRawBytes(itemMeta, item)) {
+        LogBuiltItem("item=\"" + itemMeta.value("name", std::string("<raw>"))
+            + "\" rawBytes passthrough idx=" + std::to_string(item.idx)
+            + " iCreateInfo=" + std::to_string(item.iCreateInfo)
+            + " iSeed=" + std::to_string(item.iSeed));
+        return;
+    }
+
     // Item level written into iCreateInfo (bits 0-5) for every non-unique item.
     constexpr int ItemLevel = 50;
     constexpr uint16_t EmptyItemIdx = 0xFFFF;

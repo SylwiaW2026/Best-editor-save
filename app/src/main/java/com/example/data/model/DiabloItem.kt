@@ -61,6 +61,12 @@ data class DiabloItem(
     val isTwoHanded: Boolean = false,
     /** True when iCreateInfo/wValue/dwBuff came from a real save (write them as-is). */
     val fromSave: Boolean = false,
+    /**
+     * Exact 19-byte ItemPack read from the save. When present it is written back
+     * byte-for-byte, preserving data the editor does not model (iSeed, flags,
+     * mod-specific fields). Any future item editor must clear this.
+     */
+    val originalRawBytes: ByteArray? = null,
     /** Raw iCreateInfo from the save (0 = derive from quality when writing). */
     val iCreateInfo: Int = 0,
     /** Raw wValue from the save (gold amount, stack size; 0 = default). */

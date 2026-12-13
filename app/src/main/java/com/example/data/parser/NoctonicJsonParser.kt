@@ -92,6 +92,7 @@ object NoctonicJsonParser {
         obj.put("uniqueId", item.uniqueId)
         obj.put("quality", item.quality.name)
         obj.put("iSeed", item.iSeed)
+        item.originalRawBytes?.let { obj.put("rawBytes", it.toHexString()) }
         if (item.fromSave) {
             obj.put("iCreateInfo", item.iCreateInfo)
             obj.put("wValue", item.wValue)
@@ -278,6 +279,9 @@ object NoctonicJsonParser {
             baseItemId = baseItemId,
             uniqueId = obj.optInt("uniqueId", 0),
             iSeed = obj.optInt("iSeed", kotlin.random.Random.nextInt(1, Int.MAX_VALUE)),
+            originalRawBytes = obj.optString("rawBytes", "")
+                .takeIf { it.length == RAW_ITEM_HEX_LENGTH }
+                ?.hexToBytesOrNull(),
             fromSave = obj.has("iCreateInfo"),
             iCreateInfo = obj.optInt("iCreateInfo", 0),
             wValue = obj.optInt("wValue", 0),
@@ -311,5 +315,18 @@ object NoctonicJsonParser {
             gridX = obj.optInt("gridX", -1),
             gridY = obj.optInt("gridY", -1)
         )
+    }
+
+    /** sizeof(ItemPack) from pack.h, encoded as two hex chars per byte. */
+    private const val RAW_ITEM_HEX_LENGTH = 19 * 2
+
+    private fun ByteArray.toHexString(): String =
+        joinToString(separator = "") { "%02X".format(it.toInt() and 0xFF) }
+
+    private fun String.hexToBytesOrNull(): ByteArray? {
+        if (length % 2 != 0) return null
+        return runCatching {
+            ByteArray(length / 2) { i -> substring(i * 2, i * 2 + 2).toInt(16).toByte() }
+        }.getOrNull()
     }
 }

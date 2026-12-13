@@ -621,6 +621,8 @@ class CharacterViewModel : ViewModel() {
                 baseItemId = idx,
                 iSeed = iSeed,
                 fromSave = true,
+                // Keep the exact 19 bytes for a byte-for-byte write-back.
+                originalRawBytes = ByteArray(19) { buffer.get(offset + it) },
                 iCreateInfo = iCreateInfo,
                 wValue = wValue,
                 dwBuff = dwBuff,

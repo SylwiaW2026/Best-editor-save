@@ -20,6 +20,34 @@ import kotlin.random.Random
  */
 class SaveFileService {
 
+    private fun ByteArray.toHexString(): String =
+        joinToString(separator = "") { "%02X".format(it.toInt() and 0xFF) }
+
+    /** True when the item fields still match the raw ItemPack read from the save. */
+    private fun rawItemMatches(raw: ByteArray, item: DiabloItem): Boolean {
+        val expectedQuality = when (item.quality) {
+            ItemQuality.NORMAL -> 0
+            ItemQuality.MAGIC -> 1
+            ItemQuality.UNIQUE -> 2
+        }
+        return raw[0].toInt() == (item.iSeed and 0xFF) &&
+            raw[1].toInt() == ((item.iSeed shr 8) and 0xFF) &&
+            raw[2].toInt() == ((item.iSeed shr 16) and 0xFF) &&
+            raw[3].toInt() == ((item.iSeed shr 24) and 0xFF) &&
+            ((raw[4].toInt() and 0xFF) or ((raw[5].toInt() and 0xFF) shl 8)) == item.iCreateInfo &&
+            ((raw[6].toInt() and 0xFF) or ((raw[7].toInt() and 0xFF) shl 8)) == item.baseItemId &&
+            (((raw[8].toInt() and 0xFF) shr 1) and 0x3) == expectedQuality &&
+            (raw[9].toInt() and 0xFF) == item.durability &&
+            (raw[10].toInt() and 0xFF) == item.maxDurability &&
+            (raw[11].toInt() and 0xFF) == item.charges &&
+            (raw[12].toInt() and 0xFF) == item.maxCharges &&
+            ((raw[13].toInt() and 0xFF) or ((raw[14].toInt() and 0xFF) shl 8)) == item.wValue &&
+            raw[15].toInt() == (item.dwBuff and 0xFF) &&
+            raw[16].toInt() == ((item.dwBuff shr 8) and 0xFF) &&
+            raw[17].toInt() == ((item.dwBuff shr 16) and 0xFF) &&
+            raw[18].toInt() == ((item.dwBuff shr 24) and 0xFF)
+    }
+
     /**
      * Uses the native PlayerPack writer on a staged copy of the imported MPQ.
      * Only fields supported by NativeSaveBridge.patchField are patched; every
@@ -33,6 +61,15 @@ class SaveFileService {
             buffer.putShort(0) // iCreateInfo
             buffer.putShort(0xFFFF.toShort()) // idx
             repeat(ITEM_PACK_SIZE - 2 * Short.SIZE_BYTES - Int.SIZE_BYTES) { buffer.put(0) }
+            return buffer.array()
+        }
+
+        // Items read from a save are written back byte-for-byte: the raw ItemPack
+        // keeps iSeed/flags/mod fields that the editor does not model.
+        val raw = item.originalRawBytes
+        if (raw != null && raw.size == ITEM_PACK_SIZE && rawItemMatches(raw, item)) {
+            buffer.put(raw)
+            Log.d("D1ItemBuild", "item=\"${item.name}\" rawBytes=${raw.toHexString()} (passthrough)")
             return buffer.array()
         }
 
