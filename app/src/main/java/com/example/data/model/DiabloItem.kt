@@ -58,7 +58,13 @@ data class DiabloItem(
     val itemIndex: Int = 0,
     val baseItemId: Int = 0,
     val uniqueId: Int = 0,
-    val isTwoHanded: Boolean = false
+    val isTwoHanded: Boolean = false,
+    /** Raw iCreateInfo from the save (0 = derive from quality when writing). */
+    val iCreateInfo: Int = 0,
+    /** Raw wValue from the save (gold amount, stack size; 0 = default). */
+    val wValue: Int = 0,
+    /** Raw dwBuff from the save. */
+    val dwBuff: Int = 0
 ) {
     val fullTitle: String
         get() = when (quality) {

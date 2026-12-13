@@ -46,11 +46,15 @@ class SaveFileService {
             ItemQuality.MAGIC -> 1 or (1 shl 1)
             ItemQuality.UNIQUE -> 1 or (2 shl 1)
         }
-        // Uniques carry CF_UNIQUE; every item stores its level in bits 0-5.
-        val createInfo = when (item.quality) {
+        // Preserve raw flags from the save when present; otherwise derive them
+        // (uniques carry CF_UNIQUE, every item stores its level in bits 0-5).
+        val createInfo = if (item.iCreateInfo != 0) {
+            item.iCreateInfo
+        } else when (item.quality) {
             ItemQuality.UNIQUE -> UNIQUE_CREATE_FLAG or (ITEM_LEVEL and CF_LEVEL_MASK)
             else -> ITEM_LEVEL and CF_LEVEL_MASK
         }
+        val wValue = if (item.wValue != 0) item.wValue else DEFAULT_ITEM_VALUE
 
         buffer.putInt(seed)
         buffer.putShort(createInfo.toShort())
@@ -60,8 +64,8 @@ class SaveFileService {
         buffer.put(item.maxDurability.coerceIn(0, 0xFF).toByte())
         buffer.put(item.charges.coerceIn(0, 0xFF).toByte())
         buffer.put(item.maxCharges.coerceIn(0, 0xFF).toByte())
-        buffer.putShort(DEFAULT_ITEM_VALUE.toShort()) // wValue
-        buffer.putInt(0) // dwBuff
+        buffer.putShort(wValue.coerceIn(0, 0xFFFF).toShort()) // wValue
+        buffer.putInt(item.dwBuff)
         Log.d(
             "D1ItemBuild",
             "item=\"${item.name}\" quality=${item.quality} baseItemId=$baseId idx=$baseId " +

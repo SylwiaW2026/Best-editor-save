@@ -585,16 +585,50 @@ class CharacterViewModel : ViewModel() {
         fun parseItem(offset: Int): DiabloItem? {
             if (offset + 19 > raw.size) return null
             val iSeed = buffer.getInt(offset)
-            if (iSeed == 0) return null // Empty slot
+            val iCreateInfo = buffer.getShort(offset + 4).toInt() and 0xFFFF
             val idx = buffer.getShort(offset + 6).toInt() and 0xFFFF
-            
-            return ItemArmory.FULL_ITEM_LIBRARY.getOrNull(idx % ItemArmory.FULL_ITEM_LIBRARY.size) ?: 
-                DiabloItem(
-                    name = "Unknown Item ($idx)",
-                    baseType = "Unknown",
-                    durability = buffer.get(offset + 9).toInt() and 0xFF,
-                    maxDurability = buffer.get(offset + 10).toInt() and 0xFF
-                )
+            // Empty slots are packed as idx == 0xFFFF with a zero seed.
+            if (idx == 0xFFFF || iSeed == 0) return null
+
+            val bId = buffer.get(offset + 8).toInt() and 0xFF
+            val bDur = buffer.get(offset + 9).toInt() and 0xFF
+            val bMDur = buffer.get(offset + 10).toInt() and 0xFF
+            val bCh = buffer.get(offset + 11).toInt() and 0xFF
+            val bMCh = buffer.get(offset + 12).toInt() and 0xFF
+            val wValue = buffer.getShort(offset + 13).toInt() and 0xFFFF
+            val dwBuff = buffer.getInt(offset + 15)
+            val quality = when ((bId shr 1) and 0x3) {
+                2 -> ItemQuality.UNIQUE
+                1 -> ItemQuality.MAGIC
+                else -> ItemQuality.NORMAL
+            }
+
+            // The save stores the base item index in idx, so match the catalog
+            // by baseItemId (never by list position) and keep the raw fields.
+            val template = ItemArmory.FULL_ITEM_LIBRARY.firstOrNull {
+                it.baseItemId == idx && it.quality == quality
+            } ?: ItemArmory.FULL_ITEM_LIBRARY.firstOrNull {
+                it.baseItemId == idx
+            }
+            val base = template ?: DiabloItem(
+                name = "Item #$idx",
+                baseType = "Item",
+                baseItemId = idx
+            )
+
+            return base.copy(
+                id = java.util.UUID.randomUUID().toString(),
+                baseItemId = idx,
+                iSeed = iSeed,
+                iCreateInfo = iCreateInfo,
+                wValue = wValue,
+                dwBuff = dwBuff,
+                durability = bDur,
+                maxDurability = bMDur,
+                charges = bCh,
+                maxCharges = bMCh,
+                quality = quality
+            )
         }
         
         val equipment = mutableMapOf<EquipSlot, DiabloItem>()

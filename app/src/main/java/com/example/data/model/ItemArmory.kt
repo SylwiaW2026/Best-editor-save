@@ -1305,6 +1305,12 @@ object ItemArmory {
         )
     )
 
+    /** Resolves a base item index from a base type name (classic AllItemsList). */
+    fun baseItemIdFor(baseType: String): Int =
+        FULL_ITEM_LIBRARY
+            .firstOrNull { it.baseItemId > 0 && it.baseType.equals(baseType, ignoreCase = true) }
+            ?.baseItemId ?: 0
+
     // Backward-compatible alias for existing tests
     val LEGENDARY_CATALOG: List<DiabloItem> = FULL_ITEM_LIBRARY
 

@@ -87,7 +87,15 @@ object NoctonicJsonParser {
         obj.put("id", item.id)
         obj.put("name", item.name)
         obj.put("baseType", item.baseType)
+        obj.put("itemId", item.itemId)
+        obj.put("baseItemId", item.baseItemId)
+        obj.put("uniqueId", item.uniqueId)
         obj.put("quality", item.quality.name)
+        obj.put("iSeed", item.iSeed)
+        obj.put("iCreateInfo", item.iCreateInfo)
+        obj.put("wValue", item.wValue)
+        obj.put("dwBuff", item.dwBuff)
+        obj.put("isTwoHanded", item.isTwoHanded)
         obj.put("prefix", item.prefix)
         obj.put("suffix", item.suffix)
         obj.put("durability", item.durability)
@@ -254,11 +262,24 @@ object NoctonicJsonParser {
     private fun parseItem(obj: JSONObject): DiabloItem {
         val qualityName = obj.optString("quality", "NORMAL")
         val quality = runCatching { ItemQuality.valueOf(qualityName) }.getOrDefault(ItemQuality.NORMAL)
+        val baseType = obj.optString("baseType", "Item")
+        val itemId = obj.optInt("itemId", 0)
+        // Older JSON exports lack baseItemId; recover it from the base type.
+        val baseItemId = obj.optInt("baseItemId", 0).takeIf { it > 0 }
+            ?: ItemArmory.baseItemIdFor(baseType)
 
         return DiabloItem(
             id = obj.optString("id", java.util.UUID.randomUUID().toString()),
             name = obj.optString("name", "Unknown Item"),
-            baseType = obj.optString("baseType", "Item"),
+            baseType = baseType,
+            itemId = itemId,
+            baseItemId = baseItemId,
+            uniqueId = obj.optInt("uniqueId", 0),
+            iSeed = obj.optInt("iSeed", kotlin.random.Random.nextInt(1, Int.MAX_VALUE)),
+            iCreateInfo = obj.optInt("iCreateInfo", 0),
+            wValue = obj.optInt("wValue", 0),
+            dwBuff = obj.optInt("dwBuff", 0),
+            isTwoHanded = obj.optBoolean("isTwoHanded", false),
             quality = quality,
             prefix = obj.optString("prefix", ""),
             suffix = obj.optString("suffix", ""),
