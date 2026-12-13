@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.EquipSlot
+import com.example.data.model.HeroCharacter
 import com.example.ui.CharacterViewModel
 import com.example.ui.components.DiabloOrb
 import com.example.ui.components.GothicCard
@@ -131,6 +132,72 @@ fun StatsScreen(
                         )
                     }
                 }
+            }
+        }
+
+        // Level & Experience
+        item {
+            GothicCard(borderColor = DemonicGoldDark) {
+                val maxLvl = hero.gameMod.maxLevel
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Level & Experience", color = DemonicGold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text("Level ${hero.level} / $maxLvl", color = DemonicGoldBright, fontWeight = FontWeight.Bold)
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Slider(
+                    value = hero.level.coerceIn(1, maxLvl).toFloat(),
+                    onValueChange = { viewModel.updateLevel(it.toInt()) },
+                    valueRange = 1f..maxLvl.toFloat(),
+                    steps = (maxLvl - 2).coerceAtLeast(0),
+                    colors = SliderDefaults.colors(
+                        thumbColor = DemonicGoldBright,
+                        activeTrackColor = DemonicGold,
+                        inactiveTrackColor = DarkBorder
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("stats_level_slider")
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("XP: ${hero.experience}", color = BoneGray, fontSize = 12.sp)
+                    val nextXp = if (hero.level < maxLvl) HeroCharacter.xpForLevel(hero.level + 1) else hero.experience
+                    Text("Next: $nextXp", color = DemonicGoldDark, fontSize = 12.sp)
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                val progress = if (hero.level < maxLvl) {
+                    val currentBase = HeroCharacter.xpForLevel(hero.level)
+                    val nextBase = HeroCharacter.xpForLevel(hero.level + 1)
+                    val diff = nextBase - currentBase
+                    if (diff > 0) ((hero.experience - currentBase).toFloat() / diff).coerceIn(0f, 1f) else 1f
+                } else 1f
+
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(6.dp),
+                    color = DemonicGold,
+                    trackColor = DarkBorder
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    "XP jest przeliczany automatycznie z tabeli Diablo 1 (DevilutionX Experience.tsv).",
+                    color = BoneGray,
+                    fontSize = 11.sp
+                )
             }
         }
 

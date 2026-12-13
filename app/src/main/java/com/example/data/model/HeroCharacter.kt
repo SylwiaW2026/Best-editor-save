@@ -54,23 +54,30 @@ data class HeroCharacter(
     val questsCompleted: Int = 0
 ) {
     companion object {
-        // Diablo 1 Level to XP table
+        // Diablo 1 level -> total XP required to reach that level.
+        // Source: DevilutionX assets/txtdata/Experience.tsv (levels 1-50).
         val LEVEL_XP_TABLE = longArrayOf(
             0L, 0L, 2000L, 4620L, 8040L, 12489L, 18258L, 25712L, 35309L, 47622L, // 1-9
             63364L, 83419L, 108879L, 141086L, 181683L, 231075L, 313656L, 424067L, 571190L, 766569L, // 10-19
-            1025156L, 1366227L, 1814568L, 2401895L, 3168651L, 4166271L, 5459523L, 7130496L, 9281874L, 12042092L, // 20-29
-            15571031L, 20066900L, 25774405L, 32994399L, 42095202L, 53525811L, 67831218L, 85683411L, 107909214L, 135517105L, // 30-39
-            169726868L, 211996515L, 264104272L, 328221808L, 406963404L, 503417531L, 621376848L, 765419981L, 940802380L, 1154091557L, // 40-49
-            1413867624L // 50
+            1025154L, 1366227L, 1814568L, 2401895L, 3168651L, 4166200L, 5459523L, 7130496L, 9281874L, 12042092L, // 20-29
+            15571031L, 20066900L, 25774405L, 32994399L, 42095202L, 53525811L, 67831218L, 85670061L, 107834823L, 135274799L, // 30-39
+            169122009L, 210720231L, 261657253L, 323800420L, 399335440L, 490808349L, 601170414L, 733825617L, 892680222L, 1082908612L, // 40-49
+            1310707109L // 50
         )
 
         fun xpForLevel(lvl: Int): Long {
-            val clamped = lvl.coerceIn(1, 50)
-            return LEVEL_XP_TABLE.getOrElse(clamped) { 0L }
+            if (lvl <= 1) return 0L
+            if (lvl < LEVEL_XP_TABLE.size) return LEVEL_XP_TABLE[lvl]
+            // Mods above the vanilla cap (e.g. VKD level 60) are not covered by the
+            // vanilla table; project the last growth step and clamp to uint32.
+            var xp = LEVEL_XP_TABLE.last().toDouble()
+            val ratio = LEVEL_XP_TABLE.last().toDouble() / LEVEL_XP_TABLE[LEVEL_XP_TABLE.lastIndex - 1].toDouble()
+            repeat(lvl - LEVEL_XP_TABLE.lastIndex) { xp *= ratio }
+            return xp.toLong().coerceIn(LEVEL_XP_TABLE.last(), 0xFFFFFFFFL)
         }
 
         fun levelForXp(xp: Long): Int {
-            for (i in 50 downTo 1) {
+            for (i in LEVEL_XP_TABLE.lastIndex downTo 1) {
                 if (xp >= LEVEL_XP_TABLE[i]) return i
             }
             return 1

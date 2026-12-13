@@ -49,11 +49,25 @@ class SaveFileService {
     }
 
     /**
+     * Hellfire saves store the expanded item table index (oils + Scroll of Search),
+     * while the catalog uses the classic Diablo indices. Mirrors DevilutionX
+     * RemapItemIdxFromDiablo.
+     */
+    private fun toSaveItemIndex(classicIdx: Int, hellfire: Boolean): Int {
+        if (!hellfire) return classicIdx
+        return when {
+            classicIdx >= 88 -> classicIdx + 5
+            classicIdx >= 83 -> classicIdx + 4
+            else -> classicIdx
+        }
+    }
+
+    /**
      * Uses the native PlayerPack writer on a staged copy of the imported MPQ.
      * Only fields supported by NativeSaveBridge.patchField are patched; every
      * other byte (including unknown/reserved data) is preserved.
      */
-    private fun serializeItem(item: DiabloItem?): ByteArray {
+    private fun serializeItem(item: DiabloItem?, hellfire: Boolean = false): ByteArray {
         val buffer = ByteBuffer.allocate(ITEM_PACK_SIZE).order(ByteOrder.LITTLE_ENDIAN)
         if (item == null) {
             // Empty slots are marked with idx == 0xFFFF by DevilutionX PackItem.
@@ -92,10 +106,11 @@ class SaveFileService {
             else -> ITEM_LEVEL and CF_LEVEL_MASK
         }
         val wValue = if (item.fromSave) item.wValue else DEFAULT_ITEM_VALUE
+        val saveIdx = toSaveItemIndex(baseId, hellfire)
 
         buffer.putInt(seed)
         buffer.putShort(createInfo.toShort())
-        buffer.putShort(baseId.toShort())
+        buffer.putShort(saveIdx.toShort())
         buffer.put(bId.toByte())
         buffer.put(item.durability.coerceIn(0, 0xFF).toByte())
         buffer.put(item.maxDurability.coerceIn(0, 0xFF).toByte())
@@ -105,7 +120,7 @@ class SaveFileService {
         buffer.putInt(item.dwBuff)
         Log.d(
             "D1ItemBuild",
-            "item=\"${item.name}\" quality=${item.quality} baseItemId=$baseId idx=$baseId " +
+            "item=\"${item.name}\" quality=${item.quality} baseItemId=$baseId saveIdx=$saveIdx " +
                 "bId=$bId iCreateInfo=0x${createInfo.toString(16).uppercase().padStart(4, '0')} " +
                 "iSeed=$seed",
         )
@@ -121,13 +136,14 @@ class SaveFileService {
         stagedArchive.writeBytes(originalBytes)
 
         try {
+            val isHellfireSave = hero.gameMod == com.example.data.model.GameMod.HELLFIRE
             // Read the decoded PlayerPack once; every patch below works on it.
             var currentRawHero = NativeSaveBridge.readHero(
                 stagedArchive.absolutePath,
                 hero.isMultiplayer,
                 false,
-                hero.gameMod == com.example.data.model.GameMod.HELLFIRE,
-                hero.gameMod == com.example.data.model.GameMod.HELLFIRE
+                isHellfireSave,
+                isHellfireSave
             )
 
             fun patch(field: String, value: Any) {
@@ -166,7 +182,7 @@ class SaveFileService {
                 .allocate(INV_BODY_SLOTS.size * ITEM_PACK_SIZE)
                 .order(ByteOrder.LITTLE_ENDIAN)
             for (slot in INV_BODY_SLOTS) {
-                invBodyBuffer.put(serializeItem(hero.equipment[slot]))
+                invBodyBuffer.put(serializeItem(hero.equipment[slot], isHellfireSave))
             }
             patch("invBody", invBodyBuffer.array())
 
@@ -191,12 +207,12 @@ class SaveFileService {
                 if (numInv >= INVENTORY_SLOTS) break
                 // Keep InvList packed: a slot is only consumed by a placed item.
                 if (!placeInventoryItem(item, numInv, occupied, invGrid)) continue
-                invListBuffer.put(serializeItem(item))
+                invListBuffer.put(serializeItem(item, isHellfireSave))
                 numInv++
             }
             val placedCount = numInv
             while (numInv < INVENTORY_SLOTS) {
-                invListBuffer.put(serializeItem(null))
+                invListBuffer.put(serializeItem(null, isHellfireSave))
                 numInv++
             }
             patch("invList", invListBuffer.array())
@@ -208,7 +224,7 @@ class SaveFileService {
                 currentRawHero,
                 hero.isMultiplayer,
                 false,
-                hero.gameMod == com.example.data.model.GameMod.HELLFIRE,
+                isHellfireSave,
             )
             check(stagedArchive.isFile && stagedArchive.length() > 0L) {
                 "Native MPQ writer produced an empty archive."

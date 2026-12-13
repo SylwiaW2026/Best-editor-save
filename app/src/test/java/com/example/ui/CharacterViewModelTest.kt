@@ -29,4 +29,14 @@ class CharacterViewModelTest {
         viewModel.updateLevel(0)
         assertEquals(1, viewModel.character.value.level)
     }
+
+    @Test
+    fun levelUsesVanillaExperienceTable() {
+        val viewModel = CharacterViewModel()
+        viewModel.setGameMod(GameMod.VANILLA_DIABLO)
+        viewModel.updateLevel(2)
+        assertEquals(2_000L, viewModel.character.value.experience)
+        viewModel.updateLevel(50)
+        assertEquals(1_310_707_109L, viewModel.character.value.experience)
+    }
 }

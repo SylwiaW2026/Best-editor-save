@@ -162,6 +162,12 @@ class CharacterViewModel : ViewModel() {
     fun equipRecommendedLoadout() {
         val current = _character.value
         val loadout = ItemArmory.getFullRecommendedLoadout(current.heroClass, current.gameMod)
+            .mapValues { (_, item) ->
+                item.copy(
+                    id = java.util.UUID.randomUUID().toString(),
+                    iSeed = kotlin.random.Random.nextInt(1, Int.MAX_VALUE),
+                )
+            }
         _character.update { it.copy(equipment = loadout) }
         showMessage("Equipped recommended loadout for ${current.heroClass.displayName} (${loadout.size} items)")
     }
@@ -174,8 +180,9 @@ class CharacterViewModel : ViewModel() {
     }
 
     fun updateExperience(xp: Long) {
-        val clampedXp = xp.coerceIn(0L, 2_000_000_000L)
+        val clampedXp = xp.coerceIn(0L, 0xFFFFFFFFL)
         val derivedLvl = HeroCharacter.levelForXp(clampedXp)
+            .coerceIn(1, _character.value.gameMod.maxLevel)
         _character.update { it.copy(experience = clampedXp, level = derivedLvl) }
     }
 
@@ -327,7 +334,7 @@ class CharacterViewModel : ViewModel() {
     // Equipment & Inventory
     fun equipItem(slot: EquipSlot, item: DiabloItem) {
         val isShield = item.baseType.contains("Shield", ignoreCase = true) || item.baseType.contains("Buckler", ignoreCase = true)
-        
+
         if (slot == EquipSlot.LEFT_HAND && isShield) {
             showMessage("Tarcze można zakładać tylko do slotu Off-Hand (Prawa ręka)!")
             return
@@ -344,18 +351,25 @@ class CharacterViewModel : ViewModel() {
             }
         }
 
+        val isEquippingFromInventory = _character.value.inventory.any { it.id == item.id }
+        // Armory entries are shared templates; equip a fresh instance with its own
+        // id and seed so two slots never point at the same item.
+        val itemToEquip = if (isEquippingFromInventory) item else item.copy(
+            id = java.util.UUID.randomUUID().toString(),
+            iSeed = kotlin.random.Random.nextInt(1, Int.MAX_VALUE),
+        )
+
         var equipped = false
         _character.update { current ->
             val newEquipment = current.equipment.toMutableMap()
             val newInventory = current.inventory.toMutableList()
-            val isEquippingFromInventory = newInventory.any { it.id == item.id }
 
             var itemsToReturn = 0
             if (newEquipment[slot] != null) itemsToReturn++
-            if (slot == EquipSlot.LEFT_HAND && item.isTwoHanded && newEquipment[EquipSlot.RIGHT_HAND] != null) itemsToReturn++
-            
+            if (slot == EquipSlot.LEFT_HAND && itemToEquip.isTwoHanded && newEquipment[EquipSlot.RIGHT_HAND] != null) itemsToReturn++
+
             val availableSpace = 40 - newInventory.size + (if (isEquippingFromInventory) 1 else 0)
-            
+
             if (itemsToReturn > availableSpace) {
                 showMessage("Brak miejsca w plecaku na zdjęte przedmioty!")
                 return@update current
@@ -363,20 +377,20 @@ class CharacterViewModel : ViewModel() {
 
             newEquipment[slot]?.let { previousItem -> newInventory.add(previousItem) }
 
-            if (slot == EquipSlot.LEFT_HAND && item.isTwoHanded) {
+            if (slot == EquipSlot.LEFT_HAND && itemToEquip.isTwoHanded) {
                 newEquipment.remove(EquipSlot.RIGHT_HAND)?.let { offHandItem -> newInventory.add(offHandItem) }
             }
 
             if (isEquippingFromInventory) {
-                newInventory.removeAll { it.id == item.id }
+                newInventory.removeAll { it.id == itemToEquip.id }
             }
 
-            newEquipment[slot] = item
+            newEquipment[slot] = itemToEquip
             equipped = true
             current.copy(equipment = newEquipment, inventory = newInventory)
         }
         if (equipped) {
-            showMessage("Equipped ${item.fullTitle} in ${slot.displayName}")
+            showMessage("Equipped ${itemToEquip.fullTitle} in ${slot.displayName}")
         }
     }
 
@@ -399,7 +413,10 @@ class CharacterViewModel : ViewModel() {
     fun addItemToInventory(item: DiabloItem) {
         _character.update { current ->
             if (current.inventory.size < 40) {
-                val newItem = item.copy(iSeed = kotlin.random.Random.nextInt(1, Int.MAX_VALUE))
+                val newItem = item.copy(
+                    id = java.util.UUID.randomUUID().toString(),
+                    iSeed = kotlin.random.Random.nextInt(1, Int.MAX_VALUE),
+                )
                 current.copy(inventory = current.inventory + newItem)
             } else {
                 current

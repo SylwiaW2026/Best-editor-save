@@ -50,9 +50,9 @@ object ItemArmory {
         DiabloItem(
             name = "Lightsabre",
             itemId = 30, // UITEM_LIGHTSABRE
-            baseItemId = 122, // Bastard Sword
+            baseItemId = 119, // Sabre
             uniqueId = 30,
-            baseType = "Bastard Sword",
+            baseType = "Sabre",
             quality = ItemQuality.UNIQUE,
             minDamage = 6,
             maxDamage = 14,
@@ -127,8 +127,8 @@ object ItemArmory {
         DiabloItem(
             name = "Eaglehorn",
             itemId = 32,
-            baseType = "Composite Bow",
-            baseItemId = 141,
+            baseType = "Long Battle Bow",
+            baseItemId = 143,
             isTwoHanded = true,
             quality = ItemQuality.UNIQUE,
             minDamage = 4,
@@ -147,8 +147,8 @@ object ItemArmory {
         DiabloItem(
             name = "Deadlier Hunter",
             itemId = 33,
-            baseType = "Short Bow",
-            baseItemId = 138,
+            baseType = "Composite Bow",
+            baseItemId = 141,
             isTwoHanded = true,
             quality = ItemQuality.UNIQUE,
             minDamage = 3,
@@ -412,8 +412,8 @@ object ItemArmory {
         DiabloItem(
             name = "Civerb's Cudgel",
             itemId = 4,
-            baseType = "Club",
-            baseItemId = 135,
+            baseType = "Mace",
+            baseItemId = 131,
             quality = ItemQuality.UNIQUE,
             minDamage = 1,
             maxDamage = 6,
@@ -484,7 +484,7 @@ object ItemArmory {
         DiabloItem(
             name = "Naj's Light Plate",
             itemId = 17,
-            baseType = "Light Plate",
+            baseType = "Plate Mail",
             baseItemId = 67,
             quality = ItemQuality.UNIQUE,
             armorClass = 45,
@@ -519,8 +519,8 @@ object ItemArmory {
         DiabloItem(
             name = "Leather of Aut",
             itemId = 19,
-            baseType = "Hard Leather Armor",
-            baseItemId = 60,
+            baseType = "Leather Armor",
+            baseItemId = 59,
             quality = ItemQuality.UNIQUE,
             armorClass = 15,
             toHitBonus = 20,
@@ -658,8 +658,8 @@ object ItemArmory {
         DiabloItem(
             name = "Overlord's Helm",
             itemId = 46,
-            baseType = "Great Helm",
-            baseItemId = 53,
+            baseType = "Helm",
+            baseItemId = 50,
             quality = ItemQuality.UNIQUE,
             armorClass = 15,
             strengthReq = 50,
