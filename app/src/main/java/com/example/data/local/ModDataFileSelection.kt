@@ -15,7 +15,7 @@ data class ModDataFileSet(
  * mod-specific ones were missing (and DevilutionX tables had to be used
  * instead) and human readable problems for `loadErrors`.
  */
-data class ModDataFileSelection(
+data class ModDataSelection(
     val files: ModDataFileSet,
     val fellBackToDevilutionX: Boolean,
     val problems: List<String>,
@@ -42,12 +42,12 @@ object ModDataFileSelection {
     }
 
     /** Available TSV names of assets/mod_data (any order). */
-    fun select(files: List<String>, mod: GameMod): ModDataFileSelection {
+    fun select(files: List<String>, mod: GameMod): ModDataSelection {
         val devilutionX = devilutionXSet(files)
         val prefix = prefixFor(mod)
         // Vanilla and Hellfire are served by the DevilutionX tables directly.
         if (prefix == DEVILUTIONX_PREFIX) {
-            return ModDataFileSelection(
+            return ModDataSelection(
                 files = devilutionX,
                 fellBackToDevilutionX = false,
                 problems = emptyList(),
@@ -66,7 +66,7 @@ object ModDataFileSelection {
             if (modSet.prefixes == null) add("prefixes")
             if (modSet.suffixes == null) add("suffixes")
         }
-        return ModDataFileSelection(
+        return ModDataSelection(
             files = ModDataFileSet(
                 items = modSet.items ?: devilutionX.items,
                 uniques = modSet.uniques ?: devilutionX.uniques,
