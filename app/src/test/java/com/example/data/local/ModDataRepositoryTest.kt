@@ -119,13 +119,26 @@ class ModDataRepositoryTest {
     }
 
     @Test
-    fun `vkd without tables falls back to devilutionx and reports it`() {
+    fun `vkd loads its own tables without falling back`() {
         val vkd = repoFor(GameMod.VKD_MOD)
         assertEquals(GameMod.VKD_MOD, vkd.gameMod)
-        assertEquals(repo.allItems().size, vkd.allItems().size)
-        assertEquals("Short Sword", vkd.itemName(1))
-        assertTrue(vkd.loadErrors.any {
-            it.contains("VKDMod") && it.contains("using DevilutionX tables")
-        })
+        assertTrue(vkd.hasItems)
+        assertTrue(vkd.hasUniqueItems)
+        assertTrue(vkd.loadErrors.none { it.contains("using DevilutionX tables") })
+        // 170 data rows, the last one is the empty sentinel row.
+        assertEquals(169, vkd.allItems().size)
+        assertNull(vkd.itemByTableIndex(169))
+        assertNotNull(vkd.findUniqueItemByName("Bovine Plate"))
+        assertNull(repo.findUniqueItemByName("Bovine Plate"))
+        // Same table index, different item than vanilla.
+        assertEquals("Scroll of Identify", vkd.itemByTableIndex(100)?.name)
+        assertEquals("Scroll of Infravision", repo.itemByTableIndex(100)?.name)
+    }
+
+    @Test
+    fun `vkd item ids have no duplicates`() {
+        val vkd = repoFor(GameMod.VKD_MOD)
+        val ids = vkd.allItems().mapNotNull { it.legacyId.takeIf(String::isNotBlank) }
+        assertEquals(ids.size, ids.toSet().size)
     }
 }

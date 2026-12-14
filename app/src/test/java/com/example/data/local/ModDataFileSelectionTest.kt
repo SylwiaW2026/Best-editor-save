@@ -22,7 +22,14 @@ class ModDataFileSelectionTest {
         "MiddleEarth_item_suffixes.tsv",
         "MiddleEarth_itemdat.tsv",
         "MiddleEarth_unique_itemdat.tsv",
+        "VKDMod_item_prefixes.tsv",
+        "VKDMod_item_suffixes.tsv",
+        "VKDMod_itemdat.tsv",
+        "VKDMod_unique_itemdat.tsv",
     )
+
+    /** Assets without the VKDMod tables (e.g. before they were generated). */
+    private val assetFilesWithoutVkd = assetFiles.filterNot { it.startsWith("VKDMod") }
 
     @Test
     fun `vanilla and hellfire use the devilutionx tables`() {
@@ -49,8 +56,19 @@ class ModDataFileSelectionTest {
     }
 
     @Test
-    fun `missing vkdmod tables fall back to devilutionx with a readable error`() {
+    fun `vkdmod uses its own tables`() {
         val selection = ModDataFileSelection.select(assetFiles, GameMod.VKD_MOD)
+        assertEquals("VKDMod_itemdat.tsv", selection.files.items)
+        assertEquals("VKDMod_unique_itemdat.tsv", selection.files.uniques)
+        assertEquals("VKDMod_item_prefixes.tsv", selection.files.prefixes)
+        assertEquals("VKDMod_item_suffixes.tsv", selection.files.suffixes)
+        assertFalse(selection.fellBackToDevilutionX)
+        assertTrue(selection.problems.isEmpty())
+    }
+
+    @Test
+    fun `missing vkdmod tables fall back to devilutionx with a readable error`() {
+        val selection = ModDataFileSelection.select(assetFilesWithoutVkd, GameMod.VKD_MOD)
         assertEquals("DevilutionX_itemdat.tsv", selection.files.items)
         assertEquals("DevilutionX unique_itemdat.tsv", selection.files.uniques)
         assertEquals("DevilutionX item_prefixes.tsv", selection.files.prefixes)

@@ -3,10 +3,13 @@
 
 No MPQ involved: Diablo item tables live in code, so the mod's own source is the
 authoritative source of item/unique/affix data.
+
+Usage: itemdat_to_tsv.py <path/to/itemdat.cpp> <output_dir>
+(itemdat.h next to the .cpp is read too for the ItemData field order)
 """
+import os
 import re
 import sys
-import os
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else "/tmp/me_itemdat.cpp"
 OUT = sys.argv[2] if len(sys.argv) > 2 else "/tmp/mod_tsv_out"
@@ -16,33 +19,33 @@ CLASS = {"ICLASS_NONE": "None", "ICLASS_WEAPON": "Weapon", "ICLASS_ARMOR": "Armo
 LOC = {"ILOC_NONE": "Unequippable", "ILOC_ONEHAND": "One-handed", "ILOC_TWOHAND": "Two-handed",
        "ILOC_ARMOR": "Armor", "ILOC_HELM": "Helm", "ILOC_RING": "Ring",
        "ILOC_AMULET": "Amulet", "ILOC_UNEQUIPABLE": "Unequippable", "ILOC_BELT": "Belt"}
+DROP = {"IDROP_NEVER": "0", "IDROP_REGULAR": "1", "IDROP_DOUBLE": "2"}
 GOE = {"GOE_ANY": "Any", "GOE_GOOD": "Good", "GOE_EVIL": "Evil"}
 
+PREFIXES = ("ItemType::", "ItemSpecialEffect::", "ItemSpecialEffectHf::", "AffixItemType::",
+            "SpellID::", "IPL_", "IMISC_", "UITYPE_", "ICURS_", "SPL_", "IDROP_")
 
-def strip_ns(tok, prefixes=("ItemType::", "ItemSpecialEffect::", "ItemSpecialEffectHf::",
-                            "AffixItemType::", "IPL_", "IMISC_", "UITYPE_", "ICURS_",
-                            "SPL_", "IDROP_")):
+
+def strip_ns(tok):
     tok = tok.strip()
-    for p in prefixes:
+    for p in PREFIXES:
         if tok.startswith(p):
             return tok[len(p):]
+    if tok.startswith("SpellID::"):
+        return tok[len("SpellID::"):]
     return tok
 
 
 def unquote(tok):
-    """N_("Gold") / "Gold" / nullptr -> text"""
     tok = tok.strip()
-    if tok in ("nullptr", "NULL", "0"):
+    if tok in ("nullptr", "NULL", "0", ""):
         return ""
     m = re.search(r'N_\("((?:[^"\\]|\\.)*)"\)', tok) or re.search(r'"((?:[^"\\]|\\.)*)"', tok)
     return m.group(1) if m else tok
 
 
 def split_top(text):
-    """Split a flattened initializer row on top-level commas."""
-    parts, depth, cur = [], 0, ""
-    in_str = False
-    i = 0
+    parts, depth, cur, in_str, i = [], 0, "", False, 0
     while i < len(text):
         ch = text[i]
         if in_str:
@@ -76,9 +79,110 @@ def split_top(text):
 
 
 def clean_line(line):
-    # drop // comments outside strings (mod rows keep code only)
-    out, in_str = "", False
-    i = 0
+    """Drop // and /* */ comments outside string literals."""
+    out, in_str, i = "", False, 0
+    while i < len(line):
+        ch = line[i]
+        if in_str:
+            out += ch
+            if ch == "\\":
+                out += line[i + 1]
+                i += 2
+                continue
+            if ch == '"':
+                in_str = False
+            i += 1
+            continue
+        if ch == '"':
+            in_str = True
+            out += ch
+            i += 1
+            continue
+        if line.startswith("//", i):
+            break
+        if line.startswith("/*", i):
+            end = line.find("*/", i + 2)
+            i = len(line) if end < 0 else end + 2
+            continue
+        out += ch
+        i += 1
+    return out
+
+
+def block_rows(text, start_marker):
+    idx = text.index(start_marker)
+    body = text[idx:]
+    open_brace = body.index("{")
+    depth, i, in_str = 0, open_brace, False
+    while i < len(body):
+        ch = body[i]
+        if in_str:
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == '"':
+                in_str = False
+        elif ch == '"':
+            in_str = True
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                break
+        i += 1
+    body = body[open_brace + 1:i]
+    # keep /* ... */ comments so a row's leading id comment can be read,
+    # drop only // comments
+    body = "\n".join(re.sub(r"//[^\n]*", "", raw) if '"' not in raw else raw for raw in body.split("\n"))
+    body = "\n".join(_strip_line_comments(raw) for raw in body.split("\n"))
+    out, depth, cur, in_str, i = [], 0, "", False, 0
+    pending = ""
+    while i < len(body):
+        ch = body[i]
+        if in_str:
+            cur += ch
+            if ch == "\\":
+                cur += body[i + 1]
+                i += 2
+                continue
+            if ch == '"':
+                in_str = False
+            i += 1
+            continue
+        if ch == '"':
+            in_str = True
+            cur += ch
+        elif ch == "/" and depth == 0 and body.startswith("/*", i):
+            end = body.find("*/", i + 2)
+            end = len(body) - 2 if end < 0 else end
+            pending += body[i:end + 2]
+            i = end + 2
+            continue
+        elif ch == "{":
+            depth += 1
+            if depth == 1:
+                cur = ""
+            else:
+                cur += ch
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                if cur.strip():
+                    out.append((pending.strip(), cur.strip()))
+                pending = ""
+                cur = ""
+            else:
+                cur += ch
+        elif depth >= 1:
+            cur += ch
+        i += 1
+    return out
+
+
+def _strip_line_comments(line):
+    """Remove // comments outside string literals."""
+    out, in_str, i = "", False, 0
     while i < len(line):
         ch = line[i]
         if in_str:
@@ -103,135 +207,102 @@ def clean_line(line):
     return out
 
 
-def block_rows(text, start_marker):
-    idx = text.index(start_marker)
-    body = text[idx:]
-    open_brace = body.index("{")
-    depth, i = 0, open_brace
-    in_str = False
-    while i < len(body):
-        ch = body[i]
-        if in_str:
-            if ch == "\\":
-                i += 2
-                continue
-            if ch == '"':
-                in_str = False
-        elif ch == '"':
-            in_str = True
-        elif ch == "{":
-            depth += 1
-        elif ch == "}":
-            depth -= 1
-            if depth == 0:
-                break
-        i += 1
-    body = body[open_brace + 1:i]
-    rows = []
-    for raw in body.split("\n"):
-        rows.append(clean_line(raw))
-    body = "\n".join(rows)
-    # top-level initializers: {...}, {...}
-    out, depth, cur, in_str = [], 0, "", False
-    i = 0
-    while i < len(body):
-        ch = body[i]
-        if in_str:
-            cur += ch
-            if ch == "\\":
-                cur += body[i + 1]
-                i += 2
-                continue
-            if ch == '"':
-                in_str = False
-            i += 1
-            continue
-        if ch == '"':
-            in_str = True
-            cur += ch
-        elif ch == "{":
-            depth += 1
-            if depth > 1:
-                cur += ch
-        elif ch == "}":
-            depth -= 1
-            if depth == 0:
-                if cur.strip():
-                    out.append(cur.strip())
-                cur = ""
-            else:
-                cur += ch
-        elif depth >= 1:
-            cur += ch
-        i += 1
-    return out
-
-
-def enum_names(text, marker, aliases_ok=False):
+def enum_names(text, marker):
+    """Enumerator name per numeric value (aliases like `A = B` are skipped)."""
     idx = text.index(marker)
     body = text[idx:]
-    body = body[body.index("{") + 1: body.index("}")]
-    body = re.sub(r"//[^\n]*", "", body)
-    names, value = [], 0
+    body = re.sub(r"//[^\n]*", "", body[body.index("{") + 1: body.index("}")])
+    values, next_val = {}, 0
     for raw in body.split(","):
         tok = raw.strip()
         if not tok:
             continue
         if "=" in tok:
             name, expr = [p.strip() for p in tok.split("=", 1)]
-            if expr.isdigit():
-                value = int(expr)
-            names.append((value, name, expr))
-            value += 1
+            if not expr.lstrip("-").isdigit():
+                continue  # alias of an earlier enumerator
+            val = int(expr)
+            values[val] = name
+            next_val = val + 1
             continue
-        names.append((value, tok, None))
-        value += 1
-    out = []
-    for v, name, expr in names:
-        if expr is not None and not expr.isdigit():
-            continue  # alias of an earlier entry
-        out.append(name)
-    return out
+        values[next_val] = tok
+        next_val += 1
+    size = max(values) + 1 if values else 0
+    return [values.get(i, "") for i in range(size)]
+
+
+def item_field_order(header_text):
+    """Field names of `struct ItemData { ... }` in declaration order."""
+    m = re.search(r"struct ItemData\s*\{(.*?)\};", header_text, re.S)
+    if not m:
+        raise SystemExit("struct ItemData not found in itemdat.h")
+    fields = []
+    for raw in m.group(1).split("\n"):
+        line = clean_line(raw).strip()
+        if not line or "(" in line or line.startswith("//"):
+            continue
+        m2 = re.search(r"([A-Za-z_][A-Za-z0-9_]*)\s*(?:\[[^\]]*\])?\s*;", line)
+        if m2:
+            fields.append(m2.group(1))
+    return fields
 
 
 def main():
     with open(SRC, encoding="utf-8", errors="replace") as fh:
         text = fh.read()
     os.makedirs(OUT, exist_ok=True)
-
     header_path = SRC.replace(".cpp", ".h")
-    item_ids = []
-    if os.path.exists(header_path):
-        with open(header_path, encoding="utf-8", errors="replace") as fh:
-            item_ids = enum_names(fh.read(), "enum _item_indexes")
+    with open(header_path, encoding="utf-8", errors="replace") as fh:
+        header_text = fh.read()
 
-    rows = block_rows(text, "ItemData AllItemsList[]")
+    fields = item_field_order(header_text)
+    try:
+        item_ids = enum_names(header_text, "enum _item_indexes")
+    except ValueError:
+        item_ids = []
+
+    # Rows may be prefixed with an explicit id comment: /*IDI_GOLD */ { ... }
+    raw_rows = block_rows(text, "AllItemsList[]")
+    comment_ids = [re.findall(r"/\*\s*(IDI_[A-Z0-9_]+)\s*\*/", lead) for lead, _ in raw_rows]
+
+    def field(row_fields, name):
+        try:
+            return row_fields[fields.index(name)].strip()
+        except (ValueError, IndexError):
+            return ""
+
     items_out = []
-    for n, row in enumerate(rows):
+    for n, (_, row) in enumerate(raw_rows):
         f = split_top(row)
-        if len(f) < 23:
-            print(f"  ! item row {n}: {len(f)} fields", file=sys.stderr)
-            continue
-        name = unquote(f[8])
-        short = unquote(f[9])
-        misc = strip_ns(f[20]).replace("IMISC_", "")
+        if len(f) != len(fields):
+            print(f"  ! item row {n}: {len(f)} fields, expected {len(fields)}", file=sys.stderr)
+        name = unquote(field(f, "iName"))
+        short = unquote(field(f, "iSName"))
+        flags = field(f, "iFlags")
+        spell = strip_ns(field(f, "iSpell"))
+        if spell in ("", "NULL", "Null"):
+            spell = "Null"
         rec = [
-            item_ids[n] if n < len(item_ids) else "",
-            str(int(f[0])) if f[0].strip().isdigit() else "0",
-            CLASS.get(f[3].strip(), strip_ns(f[3])),
-            LOC.get(f[4].strip(), strip_ns(f[4])),
-            strip_ns(f[5]),
-            strip_ns(f[6]),
-            strip_ns(f[7]),
+            (item_ids[n] if n < len(item_ids) and item_ids[n]
+             else (comment_ids[n][0] if comment_ids[n] else "")),
+            DROP.get(field(f, "iRnd"), field(f, "iRnd") or "0"),
+            CLASS.get(field(f, "iClass"), strip_ns(field(f, "iClass"))),
+            LOC.get(field(f, "iLoc"), strip_ns(field(f, "iLoc"))),
+            strip_ns(field(f, "iCurs")),
+            strip_ns(field(f, "itype")),
+            strip_ns(field(f, "iItemId")),
             name,
             short,
-            f[10].strip(), f[11].strip(), f[12].strip(), f[13].strip(),
-            f[14].strip(), f[15].strip(), f[16].strip(), f[17].strip(), f[18].strip(),
-            "" if f[19].strip() in ("ItemSpecialEffect::None", "None") else strip_ns(f[19]),
-            misc if misc != "NONE" else "NONE",
-            ("Null" if strip_ns(f[21]) == "NULL" else strip_ns(f[21])),
-            "true" if f[22].strip() == "true" else "false",
-            f[23].strip() if len(f) > 23 else "0",
+            field(f, "iMinMLvl") or "0", field(f, "iDurability") or "0",
+            field(f, "iMinDam") or "0", field(f, "iMaxDam") or "0",
+            field(f, "iMinAC") or "0", field(f, "iMaxAC") or "0",
+            field(f, "iMinStr") or "0", field(f, "iMinMag") or "0",
+            field(f, "iMinDex") or "0",
+            "" if flags in ("", "ItemSpecialEffect::None", "None") else strip_ns(flags),
+            strip_ns(field(f, "iMiscId")) or "NONE",
+            spell,
+            "true" if field(f, "iUsable") == "true" else "false",
+            field(f, "iValue") or "0",
         ]
         items_out.append(rec)
 
@@ -246,28 +317,39 @@ def main():
             fh.write("\t".join(rec) + "\n")
 
     # ---- uniques
-    urows = block_rows(text, "const UniqueItem UniqueItems[]")
+    urows = block_rows(text, "UniqueItems[]")
     ucols = ["name", "cursorGraphic", "uniqueBaseItem", "minLevel", "value"]
     for p in range(6):
         ucols += [f"power{p}", f"power{p}.value1", f"power{p}.value2"]
     uniq_out = []
-    for row in urows:
+    for _, row in urows:
         f = split_top(row)
         if len(f) < 6:
             print(f"  ! unique row: {len(f)} fields", file=sys.stderr)
             continue
-        power_blob = row[row.index("{ {") + 1:] if "{ {" in row else row
-        powers = re.findall(r"([A-Za-z][A-Za-z_:]+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)", power_blob)
         rec = [unquote(f[0]), "", strip_ns(f[1]), f[2].strip(), f[4].strip()]
-        by_idx = {}
-        for pname, v1, v2 in powers:
-            by_idx[len(by_idx)] = (strip_ns(pname), v1, v2)
-        for p in range(6):
-            if p in by_idx:
-                pw, v1, v2 = by_idx[p]
-                rec += ["" if pw == "INVALID" else pw, v1, v2]
+        powers_blob = f[5]
+        groups = split_top(re.sub(r"^\s*\{|\}\s*$", "", powers_blob.strip()))
+        slots = []
+        for g in groups:
+            g = g.strip()
+            if g.startswith("{") and g.endswith("}"):
+                g = g[1:-1]
+            parts = split_top(g)
+            if not parts or not parts[0].strip():
+                slots.append(("", "", ""))
+                continue
+            pw = strip_ns(parts[0])
+            v1 = parts[1].strip() if len(parts) > 1 else "0"
+            v2 = parts[2].strip() if len(parts) > 2 else "0"
+            if pw in ("INVALID", "NONE"):
+                slots.append(("", "0", "0"))
             else:
-                rec += ["", "", ""]
+                slots.append((pw, v1, v2))
+        while len(slots) < 6:
+            slots.append(("", "", ""))
+        for pw, v1, v2 in slots[:6]:
+            rec += [pw, v1, v2]
         uniq_out.append(rec)
     with open(os.path.join(OUT, "uniqueitems.tsv"), "w", encoding="utf-8") as fh:
         fh.write("\t".join(ucols) + "\n")
@@ -277,32 +359,33 @@ def main():
     # ---- prefixes / suffixes
     acols = ["name", "power", "power.value1", "power.value2", "minLevel", "itemTypes",
              "alignment", "chance", "useful", "minVal", "maxVal", "multVal"]
-    for kind, marker in (("prefixes", "const PLStruct ItemPrefixes[]"),
-                         ("suffixes", "const PLStruct ItemSuffixes[]")):
-        rows_ = block_rows(text, marker)
+    for kind, marker in (("prefixes", "ItemPrefixes[]"), ("suffixes", "ItemSuffixes[]")):
         out = []
-        for row in rows_:
+        for _, row in block_rows(text, marker):
             f = split_top(row)
             if len(f) < 4:
                 continue
-            m = re.match(r"\{\s*([A-Za-z_]+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\}", f[1].strip())
+            m = re.match(r"\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*(?:,\s*(-?\d+))?\s*(?:,\s*(-?\d+))?\s*\}", f[1].strip())
             if not m:
+                print(f"  ! {kind} row without power: {row[:60]}", file=sys.stderr)
                 continue
+            name = unquote(f[0]).strip()
+            if not name:
+                continue  # empty sentinel row
             types = [strip_ns(t) for t in re.findall(r"AffixItemType::([A-Za-z]+)", row)]
-            rec = [
-                unquote(f[0]), strip_ns(m.group(1)), m.group(2), m.group(3),
+            out.append([
+                name, strip_ns(m.group(1)), m.group(2) or "0", m.group(3) or "0",
                 f[2].strip(), ",".join(types), GOE.get(f[4].strip(), strip_ns(f[4])),
                 "2" if f[5].strip() == "true" else "1",
                 "true" if f[6].strip() == "true" else "false",
                 f[7].strip(), f[8].strip(), f[9].strip(),
-            ]
-            out.append(rec)
+            ])
         with open(os.path.join(OUT, f"{kind}.tsv"), "w", encoding="utf-8") as fh:
             fh.write("\t".join(acols) + "\n")
             for rec in out:
                 fh.write("\t".join(rec) + "\n")
 
-    print(f"items: {len(items_out)} (id tokens: {len(item_ids)})")
+    print(f"items: {len(items_out)} (id tokens: {len(item_ids)}, comment ids: {len(comment_ids)})")
     print(f"uniques: {len(uniq_out)}")
     for name in sorted(os.listdir(OUT)):
         print(" ", name, sum(1 for _ in open(os.path.join(OUT, name))) - 1, "rows")
