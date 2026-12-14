@@ -47,7 +47,7 @@ IDI_NOTE3	1	Armor	One-handed	MITHRIL_SHIELD	Shield	MITHRILSHIELD	Mithril Shield	
 IDI_FULLNOTE	0	Weapon	Two-handed	ROMACIL	Sword	NONE	+Romacil+	+Romacil+	44	90	40	70	0	0	115	0	0	TwoHandedItemSE	NONE	Null	false	7000
 IDI_BROWNSUIT	1	Armor	Armor	SCALE_MAIL	MediumArmor	SDSCALE	Seadrake Scale Mail	Mail	28	70	0	0	61	65	100	0	75		NONE	Null	false	5000
 IDI_GREYSUIT	0	Armor	Helm	CROWN	Helm	NONE	+Crown+	+Crown+	42	80	0	0	10	20	75	0	75		NONE	Null	false	2400
-IDI_LAST	1	Armor	Helm	CAP	Helm	LCAP	Leather Cap	Cap	1	10	0	0	1	4	0	0	0		NONE	Null	false	10
+	1	Armor	Helm	CAP	Helm	LCAP	Leather Cap	Cap	1	10	0	0	1	4	0	0	0		NONE	Null	false	10
 	1	Armor	Helm	SKULLCAP	Helm	SKULLCAP	Iron Cap	Cap	6	30	0	0	5	6	10	0	0		NONE	Null	false	35
 	1	Armor	Helm	NEW_HELM	Helm	HELM	Helm	Helm	12	40	0	0	7	9	40	0	0		NONE	Null	false	80
 	1	Armor	Helm	FULL_HELM	Helm	FULLHELM	Full Helm	Helm	18	55	0	0	10	12	60	0	0		NONE	Null	false	200

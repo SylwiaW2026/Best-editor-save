@@ -82,4 +82,3 @@ Plentiful	CHARGES	2	2	4	Staff	Any	1	true	2000	2000	2
 Bountiful	CHARGES	3	3	9	Staff	Any	1	true	3000	3000	3
 Flaming	FIREDAM	1	50	25	Staff,Weapon	Any	1	true	15000	15000	3
 Lightning	LIGHTDAM	1	50	25	Staff,Weapon	Any	1	true	15000	15000	3
-	INVALID	0	0	0	None	Any	1	false	0	0	0
