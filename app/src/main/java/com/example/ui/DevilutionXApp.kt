@@ -42,7 +42,8 @@ fun DevilutionXApp(
     // filesDir/custom_items.json, assets/mod_data/*.tsv
     remember {
         CustomItemRepository.get(context)
-        ModDataRepository.get(context)
+        // Tables for every game mode, so peek(GameMod) always has data.
+        ModDataRepository.warmUp(context)
     }
     val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri: Uri? ->
         if (uri != null) {

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.AssetManager
 import android.util.Log
 import com.example.data.model.EquipSlot
+import com.example.data.model.GameMod
 
 /** One row of `items.tsv` / `itemdat.tsv`. */
 data class ModItemData(
@@ -74,12 +75,17 @@ data class ModUniqueItemData(
 )
 
 /**
- * Loads the original Diablo/Hellfire (later: mod) item tables from
- * `assets/mod_data`. Files are discovered by name, so replacing the TSVs with
- * VKD/ME versions in the same folder is enough.
+ * Loads the item tables of one [GameMod] from `assets/mod_data`.
+ *
+ * Each mod reads its own files (`MiddleEarth_*`, `VKDMod_*`); the vanilla
+ * games (VANILLA_DIABLO, HELLFIRE) use the DevilutionX tables. When a mod's
+ * files are absent the loader falls back to DevilutionX and records the
+ * missing files in [loadErrors] instead of failing.
  */
 class ModDataRepository private constructor(
     private val assets: AssetManager,
+    /** Tables this instance was loaded for. */
+    val gameMod: GameMod,
 ) {
     private val itemsByClassicId = mutableMapOf<Int, ModItemData>()
     private val itemsByTableIndex = mutableMapOf<Int, ModItemData>()
@@ -157,8 +163,12 @@ class ModDataRepository private constructor(
                 emptyList()
             }
 
-        val itemFile = pickItemFile(files)
-        val uniqueFile = pickUniqueFile(files)
+        val selection = ModDataFileSelection.select(files, gameMod)
+        errors += selection.problems
+        val selected = selection.files
+
+        val itemFile = selected.items
+        val uniqueFile = selected.uniques
 
         if (itemFile == null) errors += "No items TSV found in assets/$ASSET_DIR"
         else parseItems(itemFile)
@@ -166,8 +176,8 @@ class ModDataRepository private constructor(
         if (uniqueFile == null) errors += "No unique items TSV found in assets/$ASSET_DIR"
         else parseUniqueItems(uniqueFile)
 
-        val prefixFile = pickAffixFile(files, "prefix")
-        val suffixFile = pickAffixFile(files, "suffix")
+        val prefixFile = selected.prefixes
+        val suffixFile = selected.suffixes
         if (prefixFile == null) errors += "No item prefixes TSV found"
         else prefixFile.let { parseAffixes(it, prefixes) }
         if (suffixFile == null) errors += "No item suffixes TSV found"
@@ -175,42 +185,11 @@ class ModDataRepository private constructor(
 
         Log.d(
             TAG,
-            "Loaded ${itemsByTableIndex.size} items, ${uniqueById.size} uniques" +
+            "Loaded ${itemsByTableIndex.size} items, ${uniqueById.size} uniques for " +
+                "${gameMod.displayName} (${itemFile ?: "no items file"})" +
                 if (errors.isEmpty()) "" else ", errors: ${errors.joinToString("; ")}",
         )
     }
-
-    private fun pickItemFile(files: List<String>): String? {
-        val lower = files.associateBy { it.lowercase() }
-        lower["items.tsv"]?.let { return it }
-        return files
-            .filter {
-                val n = it.lowercase()
-                (n.contains("itemdat") || n.contains("items")) &&
-                    !n.contains("unique") && !n.contains("prefix") && !n.contains("suffix")
-            }
-            .sortedWith(preferDevilutionX())
-            .firstOrNull()
-    }
-
-    private fun pickUniqueFile(files: List<String>): String? {
-        val lower = files.associateBy { it.lowercase() }
-        lower["uniqueitems.tsv"]?.let { return it }
-        return files
-            .filter { it.lowercase().contains("unique") }
-            .sortedWith(preferDevilutionX())
-            .firstOrNull()
-    }
-
-    private fun preferDevilutionX(): Comparator<String> = compareBy {
-        if (it.startsWith("devilutionx", ignoreCase = true)) 0 else 1
-    }
-
-    private fun pickAffixFile(files: List<String>, keyword: String): String? =
-        files
-            .filter { it.lowercase().contains(keyword) }
-            .sortedWith(preferDevilutionX())
-            .firstOrNull()
 
     private fun parseAffixes(fileName: String, target: MutableList<ModAffixData>) {
         val text = readAsset(fileName) ?: return
@@ -395,14 +374,25 @@ class ModDataRepository private constructor(
         private const val ASSET_DIR = "mod_data"
         private const val TAG = "ModDataRepository"
 
-        @Volatile
-        private var instance: ModDataRepository? = null
+        /** One instance per mod; the tables never change at runtime. */
+        private val instances = java.util.concurrent.ConcurrentHashMap<GameMod, ModDataRepository>()
 
-        fun get(context: Context): ModDataRepository =
-            instance ?: synchronized(this) {
-                instance ?: ModDataRepository(context.applicationContext.assets).also { instance = it }
+        fun get(
+            context: Context,
+            mod: GameMod = GameMod.VANILLA_DIABLO,
+        ): ModDataRepository {
+            instances[mod]?.let { return it }
+            return synchronized(this) {
+                instances[mod] ?: ModDataRepository(context.applicationContext.assets, mod)
+                    .also { instances[mod] = it }
             }
+        }
 
-        fun peek(): ModDataRepository? = instance
+        /** Loads every mod's tables so [peek] works for the active mod. */
+        fun warmUp(context: Context) {
+            GameMod.entries.forEach { get(context, it) }
+        }
+
+        fun peek(mod: GameMod = GameMod.VANILLA_DIABLO): ModDataRepository? = instances[mod]
     }
 }

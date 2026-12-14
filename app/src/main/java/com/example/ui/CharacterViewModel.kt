@@ -434,8 +434,12 @@ class CharacterViewModel : ViewModel() {
         )
     }
 
+    /** Item tables of the active game mode; null until the app loads them. */
+    private fun activeModRepository(): ModDataRepository? =
+        ModDataRepository.peek(_character.value.gameMod)
+
     private fun withGeneratedItemSeed(item: DiabloItem): DiabloItem {
-        val repo = ModDataRepository.peek() ?: return item
+        val repo = activeModRepository() ?: return item
         val applied = when (item.quality) {
             ItemQuality.UNIQUE -> ItemSeedGenerator.generate(repo, item.name)?.let {
                 GeneratedSeed(it.itemId, it.iSeed, it.iCreateInfo, it.dwBuff)
@@ -581,6 +585,11 @@ class CharacterViewModel : ViewModel() {
     }
     private fun parseNativePlayerPack(raw: ByteArray, isHellfire: Boolean = false): HeroCharacter {
         val buffer = ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN)
+
+        // Expanded (Hellfire) saves index the expanded item table; mod saves
+        // keep the active character's mod so names come from its own tables.
+        val saveMod = if (isHellfire) GameMod.HELLFIRE else _character.value.gameMod
+        val modRepo = ModDataRepository.peek(saveMod)
         
         // Keep in sync with sizeof(PlayerPack) in native pack.h.
         if (raw.size < 1266) {
@@ -671,7 +680,7 @@ class CharacterViewModel : ViewModel() {
                 it.baseItemId == idx
             }
             val modInfo = if (template == null) {
-                ModDataRepository.peek()?.let { repo ->
+                modRepo?.let { repo ->
                     if (isHellfire && SaveConstants.isHellfireOnlyIndex(saveIdx)) {
                         repo.itemByTableIndex(saveIdx)
                     } else {
@@ -713,7 +722,7 @@ class CharacterViewModel : ViewModel() {
         fun nameForSlot(item: DiabloItem, slot: EquipSlot): DiabloItem {
             if (!isUnknownItem(item)) return item
             val customName = CustomItemRepository.peek()?.getCustomName(item.baseItemId)
-            val modName = ModDataRepository.peek()?.itemName(item.baseItemId)
+            val modName = modRepo?.itemName(item.baseItemId)
             val label = customName ?: modName
             if (label != null) {
                 return item.copy(name = label, baseType = label, defaultSlot = slot)
@@ -805,7 +814,7 @@ class CharacterViewModel : ViewModel() {
             return
         }
         val trimmed = name.trim()
-        val fallback = ModDataRepository.peek()?.itemName(item.baseItemId)
+        val fallback = activeModRepository()?.itemName(item.baseItemId)
             ?: "Unknown Item (ID: ${item.baseItemId})"
         val label = trimmed.ifEmpty { fallback }
         repo.setCustomName(item.baseItemId, trimmed)

@@ -2,10 +2,12 @@ package com.example.data.local
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.example.data.model.GameMod
 import com.example.data.model.ItemArmory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -16,8 +18,13 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36])
 class ModDataRepositoryTest {
 
+    private val context: Context
+        get() = ApplicationProvider.getApplicationContext()
+
     private val repo: ModDataRepository
-        get() = ModDataRepository.get(ApplicationProvider.getApplicationContext<Context>())
+        get() = ModDataRepository.get(context)
+
+    private fun repoFor(mod: GameMod): ModDataRepository = ModDataRepository.get(context, mod)
 
     @Test
     fun `loads classic item ids and names`() {
@@ -75,5 +82,50 @@ class ModDataRepositoryTest {
         val result = MagicItemSeedGenerator.generate(repo, item)
         assertNotNull(result)
         assertEquals(151, result!!.itemId)
+    }
+
+    // ------------------------------------------------------- per-mod loading
+
+    @Test
+    fun `middle earth loads its own tables without falling back`() {
+        val me = repoFor(GameMod.MIDDLE_EARTH)
+        assertEquals(GameMod.MIDDLE_EARTH, me.gameMod)
+        assertTrue(me.hasItems)
+        assertTrue(me.hasUniqueItems)
+        assertTrue(me.allPrefixes().isNotEmpty())
+        assertTrue(me.allSuffixes().isNotEmpty())
+        assertTrue(me.loadErrors.none { it.contains("using DevilutionX tables") })
+    }
+
+    @Test
+    fun `middle earth rows with an empty name are skipped`() {
+        val me = repoFor(GameMod.MIDDLE_EARTH)
+        // 157 data rows, the last one is the empty sentinel row.
+        assertEquals(156, me.allItems().size)
+        assertNull(me.itemByTableIndex(156))
+        assertTrue(me.allItems().none { it.name.isBlank() })
+        assertTrue(me.allUniqueItems().none { it.name.isBlank() })
+    }
+
+    @Test
+    fun `middle earth names differ from the vanilla ones`() {
+        val me = repoFor(GameMod.MIDDLE_EARTH)
+        assertEquals("Gold", me.itemName(0))
+        // Same table index, different mod item: the mod tables really are used.
+        assertEquals("Long Knife", me.itemByTableIndex(1)?.name)
+        assertEquals("Short Sword", repo.itemByTableIndex(1)?.name)
+        assertNotNull(me.findUniqueItemByName("Tuor's Mail of Vinyamar"))
+        assertNull(repo.findUniqueItemByName("Tuor's Mail of Vinyamar"))
+    }
+
+    @Test
+    fun `vkd without tables falls back to devilutionx and reports it`() {
+        val vkd = repoFor(GameMod.VKD_MOD)
+        assertEquals(GameMod.VKD_MOD, vkd.gameMod)
+        assertEquals(repo.allItems().size, vkd.allItems().size)
+        assertEquals("Short Sword", vkd.itemName(1))
+        assertTrue(vkd.loadErrors.any {
+            it.contains("VKDMod") && it.contains("using DevilutionX tables")
+        })
     }
 }
