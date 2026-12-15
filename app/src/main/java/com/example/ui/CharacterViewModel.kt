@@ -627,23 +627,25 @@ class CharacterViewModel : ViewModel() {
         val rawHpBase = buffer.getInt(63) / 64
         // pMaxHPBase = 67 (4 bytes)
         val rawMaxHp = buffer.getInt(67) / 64
-        // pSplLvl starts at 0x4F (79)
+        // pSplLvl starts at 0x4F (79) (37 bytes) + Hellfire pSplLvl2 (10 bytes).
         val spellLevels = mutableMapOf<String, Int>()
-        val binaryToId = mapOf(
-            0 to "firebolt", 1 to "fireball", 2 to "lightning", 3 to "flash", 4 to "identify",
-            5 to "town_portal", 6 to "healing", 7 to "heal_other", 8 to "holy_bolt", 9 to "resurrect",
-            10 to "chain_lightning", 11 to "telekinesis", 12 to "teleport", 13 to "stone_curse", 
-            14 to "phasing", 15 to "mana_shield", 16 to "elemental", 17 to "fire_wall", 
-            18 to "infravision", 19 to "nova", 20 to "golem", 21 to "blood_star", 
-            22 to "bone_spirit", 23 to "guardian", 24 to "apocalypse", 25 to "etherealize", 
-            26 to "corpse_explosion", 27 to "teleport_other", 28 to "blood_boil", 
-            29 to "ring_of_fire", 30 to "lightning_wall", 31 to "immolation", 
-            32 to "reflect", 33 to "berserk", 34 to "search", 35 to "jester"
-        )
+        val spellBySaveId = com.example.data.model.DiabloSpellsCatalog.ALL_SPELLS
+            .associateBy { it.binaryIndex }
         for (i in 0 until 37) {
             val level = buffer.get(79 + i).toInt() and 0xFF
             if (level > 0) {
-                binaryToId[i]?.let { spellLevels[it] = level.coerceIn(1, 15) }
+                spellBySaveId[i]?.let { spellLevels[it.id] = level.coerceIn(1, 15) }
+            }
+        }
+        // pSplLvl2 follows reserved2 in packed PlayerPack (offsetof = 1222).
+        val splLvl2Offset = 0x4F + 37 + 8 + (7 * 19) + (40 * 19) + 40 + 1 + (8 * 19) +
+            1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 2 + 2
+        if (splLvl2Offset + 10 <= raw.size) {
+            for (i in 0 until 10) {
+                val level = buffer.get(splLvl2Offset + i).toInt() and 0xFF
+                if (level > 0) {
+                    spellBySaveId[37 + i]?.let { spellLevels[it.id] = level.coerceIn(1, 15) }
+                }
             }
         }
 

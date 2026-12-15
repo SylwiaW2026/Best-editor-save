@@ -168,6 +168,32 @@ class SaveFileService {
             patch("manaBase", scaledHp(hero.mana))
             patch("maxManaBase", scaledHp(hero.maxMana))
 
+            // Spells: pSplLvl[37] + pMemSpells bitmask + Hellfire pSplLvl2[10].
+            // Catalog stores Diablo/Hellfire spell IDs as binaryIndex+1 (1-based),
+            // which matches the save bit/index directly. Only known save slots
+            // (0..36, 37..46) are written so unknown ids never corrupt the pack.
+            val splLvl = ByteArray(37)
+            val splLvl2 = ByteArray(10)
+            var memSpells = 0L
+            for ((id, level) in hero.spellLevels) {
+                val spell = com.example.data.model.DiabloSpellsCatalog.ALL_SPELLS.firstOrNull { it.id == id } ?: continue
+                val saveId = spell.binaryIndex
+                if (saveId !in 0..46) continue
+                val lvl = level.coerceIn(0, 15).toByte()
+                if (lvl.toInt() <= 0) continue
+                if (saveId < 37) {
+                    splLvl[saveId] = lvl
+                    memSpells = memSpells or (1L shl saveId)
+                } else {
+                    val i = saveId - 37
+                    splLvl2[i] = lvl
+                    memSpells = memSpells or (1L shl saveId)
+                }
+            }
+            patch("splLvl", splLvl)
+            patch("memSpells", java.lang.Long.valueOf(memSpells))
+            patch("splLvl2", splLvl2)
+
             // Equipment, in DevilutionX InvBody order.
             val invBodyBuffer = ByteBuffer
                 .allocate(INV_BODY_SLOTS.size * ITEM_PACK_SIZE)

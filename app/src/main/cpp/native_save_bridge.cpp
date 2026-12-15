@@ -205,6 +205,20 @@ Java_com_example_data_parser_NativeSaveBridge_patchField(
                     return nullptr;
                 }
                 std::memcpy(reinterpret_cast<uint8_t*>(bytes.get()) + offsetof(PlayerPack, InvGrid), valueBytes.get(), valueSize);
+            } else if (name == "splLvl") {
+                if (valueSize != 37) {
+                    LogInfo("PatchField: splLvl size mismatch: expected 37 got " + std::to_string(valueSize));
+                    ThrowJava(env, "java/lang/IllegalArgumentException", "splLvl size mismatch");
+                    return nullptr;
+                }
+                std::memcpy(reinterpret_cast<uint8_t*>(bytes.get()) + offsetof(PlayerPack, pSplLvl), valueBytes.get(), valueSize);
+            } else if (name == "splLvl2") {
+                if (valueSize != 10) {
+                    LogInfo("PatchField: splLvl2 size mismatch: expected 10 got " + std::to_string(valueSize));
+                    ThrowJava(env, "java/lang/IllegalArgumentException", "splLvl2 size mismatch");
+                    return nullptr;
+                }
+                std::memcpy(reinterpret_cast<uint8_t*>(bytes.get()) + offsetof(PlayerPack, pSplLvl2), valueBytes.get(), valueSize);
             } else {
                 LogInfo("PatchField: Unsupported ByteArray field: " + name);
                 ThrowJava(env, "java/lang/IllegalArgumentException", "Unsupported ByteArray field: " + name);
@@ -234,6 +248,7 @@ Java_com_example_data_parser_NativeSaveBridge_patchField(
                 else if (name == "manaBase") Patch<int32_t>(bytes.get(), offsetof(PlayerPack, pManaBase), longValue, name.c_str());
                 else if (name == "maxManaBase") Patch<int32_t>(bytes.get(), offsetof(PlayerPack, pMaxManaBase), longValue, name.c_str());
                 else if (name == "numInv") Patch<uint8_t>(bytes.get(), offsetof(PlayerPack, _pNumInv), longValue, name.c_str());
+                else if (name == "memSpells") Patch<uint64_t>(bytes.get(), offsetof(PlayerPack, pMemSpells), static_cast<uint64_t>(longValue), name.c_str());
                 else {
                     LogInfo("PatchField: Unsupported Long field: " + name);
                     ThrowJava(env, "java/lang/IllegalArgumentException", "Unsupported Long field: " + name);
